@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // Report runs a read-only query on a schedule and sends the result as CSV.

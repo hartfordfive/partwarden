@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"clickview/internal/tenant"
+	"partwarden/internal/tenant"
 )
 
 func TestDashboardLayout(t *testing.T) {

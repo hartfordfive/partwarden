@@ -1,4 +1,4 @@
-// Package store keeps what clickview saves between restarts: alert rules
+// Package store keeps what partwarden saves between restarts: alert rules
 // and their state, saved views, dashboards, report schedules, each user's
 // preferences, and the audit log.
 //
@@ -6,17 +6,17 @@
 // config:
 //
 //   - file (default): JSON files and one JSON-lines audit file per day in a
-//     directory, ./clickview-data unless set.
+//     directory, ./partwarden-data unless set.
 //   - sqlite: one SQLite database file. No server to run, and safe to back
-//     up while clickview runs.
+//     up while partwarden runs.
 //   - postgres: a PostgreSQL database, when a managed database that is
 //     already backed up and monitored is the better home.
 //
-// Each clickview loads the collections at startup and keeps them in
-// memory, so two clickviews must not share one database.
+// Each partwarden loads the collections at startup and keeps them in
+// memory, so two partwardens must not share one database.
 //
-// The SQL backends create their two tables (clickview_records and
-// clickview_audit) on first start.
+// The SQL backends create their two tables (partwarden_records and
+// partwarden_audit) on first start.
 package store
 
 import (
@@ -24,7 +24,7 @@ import (
 	"fmt"
 	"time"
 
-	"clickview/internal/config"
+	"partwarden/internal/config"
 )
 
 // Backend saves collections of JSON documents and the audit log.

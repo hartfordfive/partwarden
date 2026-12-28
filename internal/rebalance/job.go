@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // Move states.

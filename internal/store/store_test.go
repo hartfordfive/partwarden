@@ -9,8 +9,8 @@ import (
 )
 
 // backends returns every backend to test: file and SQLite always, and
-// PostgreSQL when CLICKVIEW_TEST_POSTGRES_DSN names a database to use
-// (its clickview_* tables are emptied first).
+// PostgreSQL when PARTWARDEN_TEST_POSTGRES_DSN names a database to use
+// (its partwarden_* tables are emptied first).
 func backends(t *testing.T) map[string]Backend {
 	t.Helper()
 	out := map[string]Backend{}
@@ -19,17 +19,17 @@ func backends(t *testing.T) map[string]Backend {
 		t.Fatal(err)
 	}
 	out["file"] = f
-	s, err := OpenSQLite(filepath.Join(t.TempDir(), "sub", "clickview.db"))
+	s, err := OpenSQLite(filepath.Join(t.TempDir(), "sub", "partwarden.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	out["sqlite"] = s
-	if dsn := os.Getenv("CLICKVIEW_TEST_POSTGRES_DSN"); dsn != "" {
+	if dsn := os.Getenv("PARTWARDEN_TEST_POSTGRES_DSN"); dsn != "" {
 		p, err := OpenPostgres(dsn)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, tb := range []string{"clickview_records", "clickview_audit"} {
+		for _, tb := range []string{"partwarden_records", "partwarden_audit"} {
 			if _, err := p.db.Exec("DELETE FROM " + tb); err != nil {
 				t.Fatal(err)
 			}

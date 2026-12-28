@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/ch"
-	"clickview/internal/rebalance"
-	"clickview/internal/sqlguard"
-	"clickview/internal/tenant"
+	"partwarden/internal/ch"
+	"partwarden/internal/rebalance"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
 )
 
 // rebalanceState keeps proposed plans (so a job runs exactly what was
@@ -243,7 +243,7 @@ func (s *Server) handleBalanceStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if cl.Name != tp.Cluster {
-		writeErr(w, http.StatusConflict, "the plan was made for remote cluster "+tp.Cluster+", but clickview now uses "+cl.Name)
+		writeErr(w, http.StatusConflict, "the plan was made for remote cluster "+tp.Cluster+", but partwarden now uses "+cl.Name)
 		return
 	}
 	u := userFrom(r)

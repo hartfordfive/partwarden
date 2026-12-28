@@ -1,4 +1,4 @@
-# clickview tenant features
+# partwarden tenant features
 
 These features are free and on for everyone. They help a team share the
 work of looking after ClickHouse:
@@ -16,9 +16,9 @@ work of looking after ClickHouse:
 ```yaml
 storage:                          # where everything below is saved (see "Storage")
   type: file                      # file (default), sqlite or postgres
-  dir: ./clickview-data
+  dir: ./partwarden-data
 tenant:
-  public_url: https://clickview.example.com
+  public_url: https://partwarden.example.com
   audit:
     retention_days: 90
     log_reads: false              # true also records SELECTs from the SQL console
@@ -28,7 +28,7 @@ tenant:
     - { name: oncall,    type: pagerduty, routing_key: ${PAGERDUTY_ROUTING_KEY} }
     - { name: am,        type: alertmanager, urls: [http://am-0:9093, http://am-1:9093, http://am-2:9093], labels: { team: data } }
     - { name: dba-team,  type: email,     to: [dba@example.com] }
-    - { name: hooks,     type: webhook,   url: https://hooks.example.com/clickview }
+    - { name: hooks,     type: webhook,   url: https://hooks.example.com/partwarden }
 ```
 
 Alertmanager channels get alerts only (not reports). List every peer of an
@@ -37,7 +37,7 @@ goes to all peers at once, as Alertmanager recommends, and the peers remove
 the duplicates. It counts as sent when at least one peer accepts it; a peer
 that refuses is logged with its URL (password hidden). Each alert is posted to
 `/api/v2/alerts` with labels `alertname` (the rule name), `cluster`, `rule_id`,
-`source=clickview`, `severity=warning` plus the channel's `labels`, and is sent
+`source=partwarden`, `severity=warning` plus the channel's `labels`, and is sent
 again on every evaluation while it fires, so Alertmanager's grouping,
 silences, inhibition and routing all apply. A resolved alert is sent with
 `endsAt` = now.
@@ -53,12 +53,12 @@ user's preferences and the audit log are saved in one backend, picked by the
 
 | `type`     | Where | Settings |
 |------------|-------|----------|
-| `file` (default) | JSON files (written atomically, mode 0600) and one JSON-lines audit file per day in `dir` | `dir`, default `./clickview-data` |
-| `sqlite`   | One SQLite database file (pure Go driver, no cgo) | `path`, default `<dir>/clickview.db` |
-| `postgres` | A PostgreSQL database. clickview creates tables `clickview_records` and `clickview_audit` on start | `dsn` (e.g. `postgres://clickview:${CLICKVIEW_PG_PASSWORD}@db:5432/clickview?sslmode=require`) or `dsn_file` |
+| `file` (default) | JSON files (written atomically, mode 0600) and one JSON-lines audit file per day in `dir` | `dir`, default `./partwarden-data` |
+| `sqlite`   | One SQLite database file (pure Go driver, no cgo) | `path`, default `<dir>/partwarden.db` |
+| `postgres` | A PostgreSQL database. partwarden creates tables `partwarden_records` and `partwarden_audit` on start | `dsn` (e.g. `postgres://partwarden:${PARTWARDEN_PG_PASSWORD}@db:5432/partwarden?sslmode=require`) or `dsn_file` |
 
-`tenant.data_dir`, the old name of `storage.dir`, is still read. Each clickview
-loads the store at startup and keeps it in memory, so two clickview
+`tenant.data_dir`, the old name of `storage.dir`, is still read. Each partwarden
+loads the store at startup and keeps it in memory, so two partwarden
 processes must not share one store. Switching backends starts empty: the data
 of the old backend is not copied. Back up the folder, the SQLite file or the
 database.
@@ -71,7 +71,7 @@ working copy in localStorage; the first time a user opens this version, what
 their browser already has is uploaded. Without `auth:`, every visitor shares
 one set of preferences (user `local`). Limits: 2,000 keys and 4 MB per user.
 API: `GET /api/prefs`, and `PATCH /api/prefs` with
-`{"set": {"clickview.<key>": "<value>" | null}, "replace": false}`.
+`{"set": {"partwarden.<key>": "<value>" | null}, "replace": false}`.
 
 ## Features
 
@@ -95,7 +95,7 @@ time range. Owners and admins edit; everyone sees shared ones.
 ### Audit log
 Every change and every risky action is one event. With the file backend it is
 one JSON line in `<dir>/audit/audit-YYYY-MM-DD.jsonl`; with SQLite and
-PostgreSQL it is one row of `clickview_audit`:
+PostgreSQL it is one row of `partwarden_audit`:
 
 ```json
 {"time":"2026-11-29T14:02:11Z","user":"olga","role":"operator","remote":"10.0.4.7",

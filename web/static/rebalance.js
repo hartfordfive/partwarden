@@ -1,4 +1,4 @@
-// clickview: Rebalance shards page.
+// partwarden: Rebalance shards page.
 //
 // 1. Copy table schemas to nodes that lack them (a new shard or replica).
 // 2. Measure how each table's data is spread over the shards and propose
@@ -45,7 +45,7 @@ const rbMoveDiagram = () => `
     <text x="116" y="124" text-anchor="middle" class="flow-s">③ DROP PART (both replicas)</text></g>
   <line x1="168" y1="85" x2="530" y2="85" class="flow-line" marker-end="url(#rbarw2)"/>
   <text x="380" y="76" text-anchor="middle" class="flow-m">① FETCH PART … FROM '&lt;keeper path&gt;'</text>
-  <text x="380" y="104" text-anchor="middle" class="flow-s">copied replica to replica, not through clickview</text>
+  <text x="380" y="104" text-anchor="middle" class="flow-s">copied replica to replica, not through partwarden</text>
   <g class="flow-box ok"><rect x="534" y="10" width="220" height="130" rx="9"/><text x="644" y="32" text-anchor="middle" class="flow-t">new shard</text>
     <text x="644" y="58" text-anchor="middle" class="flow-s">replica 1 · replica 2</text><rect x="594" y="72" width="100" height="26" rx="5" class="rb-part"/><text x="644" y="90" text-anchor="middle" class="flow-m">part</text>
     <text x="644" y="124" text-anchor="middle" class="flow-s">② ATTACH PART (both replicas)</text></g>
@@ -56,7 +56,7 @@ async function renderRebalance(el) {
   el.innerHTML = pageHead("Rebalance shards", `<span class="muted small" id="rb-updated"></span><button id="rb-refresh">↻ Refresh</button>`) + `
     <div class="panel">${rbDiagram()}
       <p class="muted small" style="margin:8px 0 0">After you add nodes to the cluster, copy the table schemas to them, then move parts from the full shards to the new ones.
-      clickview talks to each node directly (its <code>node_url</code> / <code>node_urls</code> in the config) and checks it reached the right one before it changes anything.
+      partwarden talks to each node directly (its <code>node_url</code> / <code>node_urls</code> in the config) and checks it reached the right one before it changes anything.
       Moving parts needs <b>Replicated*MergeTree</b> tables; parts are never split, so a table with a few huge parts may not balance exactly.</p>
     </div>
     <div id="rb-nodes"></div>
@@ -103,7 +103,7 @@ function rbDrawNodes() {
   const bad = ov.nodes.filter((n) => n.error);
   const snippet = "node_urls:\n" + bad.map((n) => `  "${n.host}:${n.port}": http://HOST:8123   # HTTP url of ${n.host} (shard ${n.shard}, replica ${n.replica})`).join("\n");
   $("#rb-nodes").innerHTML = `<div class="rb-nodes">${shards}</div>` + (bad.length ? `<div class="err-box">${bad.map((n) => `<div><b>${esc(n.host)}</b> (shard ${esc(n.shard)}, replica ${esc(n.replica)}): ${esc(n.error)}</div>`).join("")}
-    <div class="small" style="margin-top:8px">clickview must reach every node's HTTP port directly. It tries, in order: the node's <code>node_urls</code> entry, any of the cluster's <code>urls</code> that turns out to be that node,
+    <div class="small" style="margin-top:8px">partwarden must reach every node's HTTP port directly. It tries, in order: the node's <code>node_urls</code> entry, any of the cluster's <code>urls</code> that turns out to be that node,
     then <code>node_url</code> (default: the first url's scheme and port with the node's host name). The simplest fix is usually to list every node in <code>urls</code>; or add to this cluster in the config:</div>
     <pre class="json" style="margin:6px 0 0">${esc(snippet)}</pre></div>` : "");
 }
@@ -115,7 +115,7 @@ function rbDrawSchema() {
   const s = rb.schema;
   if (s.error) { box.innerHTML = `<div class="err-box">${esc(s.error)}</div>`; return; }
   const warn = s.warnings?.length ? `<div class="rb-warn">${s.warnings.map((w) => `<div>⚠ ${esc(w)}</div>`).join("")}</div>` : "";
-  const differ = s.differ?.length ? `<p class="muted small">Defined differently on some nodes (clickview never changes existing tables): ${s.differ.map((d) => `<code>${esc(d)}</code>`).join(", ")}</p>` : "";
+  const differ = s.differ?.length ? `<p class="muted small">Defined differently on some nodes (partwarden never changes existing tables): ${s.differ.map((d) => `<code>${esc(d)}</code>`).join(", ")}</p>` : "";
   if (!s.missing.length) {
     box.innerHTML = `<p>✅ All ${s.nodes.length} nodes have the same ${fmtNum(s.objects)} databases and tables.</p>${differ}${warn}`;
     return;
@@ -255,7 +255,7 @@ function rbDrawPlan() {
         <div class="card"><div class="label">After the plan</div><div class="value">${p.after_spread_pct.toFixed(0)}%</div><div class="sub">${p.balanced ? "already balanced" : p.stop_reason ? esc(p.stop_reason) : "within " + rbUI.tolerance + "%"}</div></div>
       </div>
       ${rbChart(p)}
-      ${plan.blockers.length ? `<div class="err-box"><b>clickview cannot run this plan:</b>${plan.blockers.map((b) => `<div>• ${esc(b)}</div>`).join("")}</div>` : ""}
+      ${plan.blockers.length ? `<div class="err-box"><b>partwarden cannot run this plan:</b>${plan.blockers.map((b) => `<div>• ${esc(b)}</div>`).join("")}</div>` : ""}
       ${plan.warnings.length ? `<div class="rb-warn">${plan.warnings.map((w) => `<div>${/safe/.test(w) ? "✓" : "⚠"} ${esc(w)}</div>`).join("")}</div>` : ""}
       <div id="rb-moves"></div>
       <div class="toolbar" style="margin-top:12px">
@@ -288,7 +288,7 @@ async function rbStart() {
   const ok = await modal({ title: `Move ${p.moves.length} parts of ${plan.database}.${plan.table}?`, wide: true, body: `
     ${rbMoveDiagram()}
     <ul class="small" style="margin:10px 0">
-      <li>${fmtNum(p.moves.length)} parts, <b>${fmtBytes(p.move_bytes)}</b> (${fmtNum(p.move_rows)} rows), one after another. Each part is copied between replicas, not through clickview.</li>
+      <li>${fmtNum(p.moves.length)} parts, <b>${fmtBytes(p.move_bytes)}</b> (${fmtNum(p.move_rows)} rows), one after another. Each part is copied between replicas, not through partwarden.</li>
       <li>Merges of this table are paused on the source shards while the job runs, so a part cannot be merged away between its copy and its drop. They start again at the end, even after an error.</li>
       <li>For a moment after ② a part's rows are on both shards: a query through a Distributed table may count them twice until ③.</li>
       <li>You can cancel: the job stops after the part it is moving. A part merged since the plan was made is skipped.</li>

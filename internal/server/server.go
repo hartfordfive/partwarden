@@ -16,13 +16,13 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/metrics"
-	"clickview/internal/queries"
-	"clickview/internal/sqlguard"
-	"clickview/internal/tenant"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/metrics"
+	"partwarden/internal/queries"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
+	"partwarden/internal/topology"
 )
 
 type Server struct {
@@ -208,7 +208,7 @@ func (s *Server) handleTopology(w http.ResponseWriter, r *http.Request) {
 type queryReq struct {
 	SQL string `json:"sql"`
 	// Console marks statements typed by a person: they are tagged
-	// clickview-console-… (so they show up in the Queries view and can be
+	// partwarden-console-… (so they show up in the Queries view and can be
 	// killed) and capped by console.max_rows / max_execution_time.
 	Console bool `json:"console"`
 	// QueryID lets the console kill its own running statement.
@@ -249,8 +249,8 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		o.Settings.Set("max_execution_time", strconv.Itoa(int(s.cfg.Console.MaxExecutionTime.Seconds())))
 		o.Settings.Set("output_format_json_quote_64bit_integers", "1")
 		if req.QueryID != "" {
-			if !strings.HasPrefix(req.QueryID, "clickview-console-") || len(req.QueryID) > 80 || strings.ContainsAny(req.QueryID, " '\"\\") {
-				writeErr(w, http.StatusBadRequest, "query_id must look like clickview-console-…")
+			if !strings.HasPrefix(req.QueryID, "partwarden-console-") || len(req.QueryID) > 80 || strings.ContainsAny(req.QueryID, " '\"\\") {
+				writeErr(w, http.StatusBadRequest, "query_id must look like partwarden-console-…")
 				return
 			}
 			o.QueryID = req.QueryID
@@ -270,10 +270,10 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h := w.Header()
-	h.Set("X-Clickview-Server", resp.Server)
-	h.Set("X-Clickview-Query-Id", resp.QueryID)
+	h.Set("X-Partwarden-Server", resp.Server)
+	h.Set("X-Partwarden-Query-Id", resp.QueryID)
 	if resp.Summary != nil {
-		h.Set("X-Clickview-Summary", string(resp.Summary))
+		h.Set("X-Partwarden-Summary", string(resp.Summary))
 	}
 	// Only ever hand JSON or plain text to the browser, never HTML.
 	ct := "text/plain; charset=utf-8"
@@ -327,7 +327,7 @@ type killRow struct {
 	MutationID string `json:"mutation_id"`
 }
 
-// kill runs "KILL <target> WHERE <where>" on the node clickview talks to and,
+// kill runs "KILL <target> WHERE <where>" on the node partwarden talks to and,
 // when that node did not have it and there is a remote cluster, again with
 // ON CLUSTER so it reaches the node that runs it. Killing the initial query
 // of a distributed query also stops its sub-queries on the other shards.
@@ -344,7 +344,7 @@ func (s *Server) kill(r *http.Request, c *ch.Client, target, where string) (rows
 	}
 	// ON CLUSTER goes through the distributed DDL queue (needs Keeper).
 	if _, err = ch.Exec[map[string]any](r.Context(), c, "ui", "KILL "+target+" ON CLUSTER "+ch.Quote(topo.Cluster)+" WHERE "+where+" ASYNC"); err != nil {
-		return nil, true, fmt.Errorf("not running on the node clickview is connected to, and KILL … ON CLUSTER failed: %w", err)
+		return nil, true, fmt.Errorf("not running on the node partwarden is connected to, and KILL … ON CLUSTER failed: %w", err)
 	}
 	return nil, true, nil
 }

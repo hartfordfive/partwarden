@@ -11,9 +11,9 @@
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>clickview · Open-source ClickHouse monitoring and management UI</title>
-  <meta name="description" content="clickview is a free, open-source web UI for monitoring and managing ClickHouse clusters: health checks, running queries as a tree with Kill, TTL audit, table and parts browser, query log patterns, SQL console and Prometheus metrics. One Go binary.">
-  <link rel="canonical" href="https://hartfordfive.github.io/clickview/">
+  <title>partwarden · Open-source ClickHouse monitoring and management UI</title>
+  <meta name="description" content="partwarden is a free, open-source web UI for monitoring and managing ClickHouse clusters: health checks, running queries as a tree with Kill, TTL audit, table and parts browser, query log patterns, SQL console and Prometheus metrics. One Go binary.">
+  <link rel="canonical" href="https://hartfordfive.github.io/partwarden/">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Alain Lefebvre">
   <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
@@ -21,20 +21,20 @@
 
   <!-- Social previews (Slack, LinkedIn, X, Discord…) -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="clickview">
+  <meta property="og:site_name" content="partwarden">
   <meta property="og:locale" content="en_US">
-  <meta property="og:url" content="https://hartfordfive.github.io/clickview/">
-  <meta property="og:title" content="clickview: open-source ClickHouse monitoring and management UI">
+  <meta property="og:url" content="https://hartfordfive.github.io/partwarden/">
+  <meta property="og:title" content="partwarden: open-source ClickHouse monitoring and management UI">
   <meta property="og:description" content="Health checks, running queries as a tree with Kill, TTL audit, Explore, SQL console and Prometheus metrics for ClickHouse. One Go binary, no agents.">
-  <meta property="og:image" content="https://hartfordfive.github.io/clickview/assets/og-image.png">
+  <meta property="og:image" content="https://hartfordfive.github.io/partwarden/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="clickview: your whole ClickHouse cluster at a glance, with the Running queries page">
+  <meta property="og:image:alt" content="partwarden: your whole ClickHouse cluster at a glance, with the Running queries page">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="clickview: open-source ClickHouse monitoring and management UI">
+  <meta name="twitter:title" content="partwarden: open-source ClickHouse monitoring and management UI">
   <meta name="twitter:description" content="Health checks, a live query tree with Kill, TTL audit, SQL console and Prometheus metrics for ClickHouse. One Go binary.">
-  <meta name="twitter:image" content="https://hartfordfive.github.io/clickview/assets/og-image.png">
-  <meta name="twitter:image:alt" content="clickview: your whole ClickHouse cluster at a glance, with the Running queries page">
+  <meta name="twitter:image" content="https://hartfordfive.github.io/partwarden/assets/og-image.png">
+  <meta name="twitter:image:alt" content="partwarden: your whole ClickHouse cluster at a glance, with the Running queries page">
 
   <!-- Structured data: lets search engines show it as a software product -->
   <script type="application/ld+json">
@@ -43,10 +43,10 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "@id": "https://hartfordfive.github.io/clickview/#app",
-        "name": "clickview",
+        "@id": "https://hartfordfive.github.io/partwarden/#app",
+        "name": "partwarden",
         "description": "Open-source web UI for monitoring and managing ClickHouse clusters: health checks, running queries as a tree with Kill, TTL audit, table and parts browser, query log patterns, SQL console and Prometheus metrics.",
-        "url": "https://hartfordfive.github.io/clickview/",
+        "url": "https://hartfordfive.github.io/partwarden/",
         "applicationCategory": "DeveloperApplication",
         "applicationSubCategory": "Database monitoring",
         "operatingSystem": "Linux, macOS, Windows",
@@ -54,17 +54,17 @@
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "image": "https://hartfordfive.github.io/clickview/assets/og-image.png",
-        "screenshot": "https://hartfordfive.github.io/clickview/assets/screens/07-queries.png",
-        "downloadUrl": "https://github.com/hartfordfive/clickview/releases",
+        "image": "https://hartfordfive.github.io/partwarden/assets/og-image.png",
+        "screenshot": "https://hartfordfive.github.io/partwarden/assets/screens/07-queries.png",
+        "downloadUrl": "https://github.com/hartfordfive/partwarden/releases",
         "author": { "@type": "Person", "name": "Alain Lefebvre", "url": "https://github.com/hartfordfive" },
-        "sameAs": ["https://github.com/hartfordfive/clickview"]
+        "sameAs": ["https://github.com/hartfordfive/partwarden"]
       },
       {
         "@type": "WebSite",
-        "@id": "https://hartfordfive.github.io/clickview/#site",
-        "name": "clickview",
-        "url": "https://hartfordfive.github.io/clickview/",
+        "@id": "https://hartfordfive.github.io/partwarden/#site",
+        "name": "partwarden",
+        "url": "https://hartfordfive.github.io/partwarden/",
         "inLanguage": "en"
       }
     ]
@@ -83,9 +83,9 @@
 <!-- ───────────────────────── NAV ───────────────────────── -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="clickview home">
+    <a class="brand" href="#top" aria-label="partwarden home">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 23V12M14 23V8M19 23v-7M24 23V10" stroke="#0d0f14" stroke-width="3" stroke-linecap="round"/></svg>
-      clickview
+      partwarden
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
@@ -100,7 +100,7 @@
         <svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a class="btn small" href="https://github.com/hartfordfive/clickview">
+      <a class="btn small" href="https://github.com/hartfordfive/partwarden">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         <span class="github-label">GitHub</span>
       </a>
@@ -121,7 +121,7 @@
       </div>
       <h1>Your whole ClickHouse cluster, <span class="hl">at a glance<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C50 3 140 2 198 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></svg></span>.</h1>
       <p class="lede">
-        <strong>clickview</strong> is a small web console for observing and managing ClickHouse.
+        <strong>partwarden</strong> is a small web console for observing and managing ClickHouse.
         See health, topology and every running query as a tree across shards, audit TTLs,
         explore rows, and kill what misbehaves. One binary, one YAML file, nothing to install on your nodes.
       </p>
@@ -135,16 +135,16 @@
       <div class="term hero-term">
         <div class="term-bar"><i></i><i></i><i></i><span>try it in 30 seconds</span><button class="copy" data-copy="hero-cmd">copy</button></div>
 <pre id="hero-cmd"><span class="c-dim"># a local 4-node cluster, only needs the clickhouse binary</span>
-<span class="c-amb">$</span> git clone https://github.com/hartfordfive/clickview && cd clickview
+<span class="c-amb">$</span> git clone https://github.com/hartfordfive/partwarden && cd partwarden
 <span class="c-amb">$</span> make demo
-<span class="c-grn">✓</span> clickview on <span class="c-blu">http://127.0.0.1:8090</span></pre>
+<span class="c-grn">✓</span> partwarden on <span class="c-blu">http://127.0.0.1:8090</span></pre>
       </div>
     </div>
 
     <div class="hero-visual">
       <div class="browser">
         <div class="browser-bar"><i></i><i></i><i></i><span class="url">127.0.0.1:8090/#/demo/queries</span></div>
-        <img src="assets/screens/07-queries.png" width="1500" height="800" fetchpriority="high" decoding="async" alt="clickview Running queries page: a distributed SELECT shown as a tree with its sub-query on another shard, with Kill buttons">
+        <img src="assets/screens/07-queries.png" width="1500" height="800" fetchpriority="high" decoding="async" alt="partwarden Running queries page: a distributed SELECT shown as a tree with its sub-query on another shard, with Kill buttons">
       </div>
       <div class="float-card kill">
         <div class="k">kill sent</div>
@@ -176,14 +176,14 @@
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">How it fits together</span>
-      <h2>The browser never talks to ClickHouse. clickview does.</h2>
-      <p>Every page is built from ordinary <code>system.*</code> tables. clickview asks one node, and that node fans out to the
+      <h2>The browser never talks to ClickHouse. partwarden does.</h2>
+      <p>Every page is built from ordinary <code>system.*</code> tables. partwarden asks one node, and that node fans out to the
         whole cluster with <code>clusterAllReplicas()</code>. Your credentials stay on the server.</p>
     </div>
 
     <div class="arch reveal">
       <svg viewBox="0 0 1120 360" role="img" aria-labelledby="arch-t">
-        <title id="arch-t">Architecture: the browser and Prometheus talk to clickview, which queries one ClickHouse node that reads every node of the cluster</title>
+        <title id="arch-t">Architecture: the browser and Prometheus talk to partwarden, which queries one ClickHouse node that reads every node of the cluster</title>
         <defs>
           <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
           <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker>
@@ -202,9 +202,9 @@
         <text class="t-sub" x="30" y="274">scrapes /metrics</text>
         <text class="t-sub" x="30" y="294">every 15–60s</text>
 
-        <!-- clickview -->
+        <!-- partwarden -->
         <rect class="box-amb" x="300" y="22" width="350" height="316" rx="16"/>
-        <text class="t-title" x="324" y="58" style="font-size:18px">clickview</text>
+        <text class="t-title" x="324" y="58" style="font-size:18px">partwarden</text>
         <text class="t-amb" x="324" y="80">one Go binary · :8080</text>
         <g>
           <rect class="box" x="324" y="98" width="302" height="36" rx="8"/><text class="t-sub" x="340" y="121" style="fill:var(--text)">① role check · sqlguard classifier</text>
@@ -272,7 +272,7 @@
     <div class="section-head reveal">
       <span class="eyebrow">Features</span>
       <h2>Everything you reach for during an incident, on one screen.</h2>
-      <p>No dashboards to assemble. clickview already knows which system tables answer which question.</p>
+      <p>No dashboards to assemble. partwarden already knows which system tables answer which question.</p>
     </div>
 
     <div class="features">
@@ -328,7 +328,7 @@
       <article class="feature reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3>Roles that ClickHouse enforces too</h3>
-        <p>Viewer, operator and admin in clickview, on top of the ClickHouse account's own grants. "Who am I" shows both.</p>
+        <p>Viewer, operator and admin in partwarden, on top of the ClickHouse account's own grants. "Who am I" shows both.</p>
       </article>
       <article class="feature reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
@@ -367,23 +367,23 @@
       <div class="tour-stage">
         <div class="browser">
           <div class="browser-bar"><i></i><i></i><i></i><span class="url" id="tour-url">127.0.0.1:8090/#/demo/overview</span></div>
-          <img id="tour-img" src="assets/screens/01-overview.png" width="1500" height="1150" alt="clickview Overview page: health checks, cluster topology, queries per minute and storage" loading="lazy" decoding="async">
+          <img id="tour-img" src="assets/screens/01-overview.png" width="1500" height="1150" alt="partwarden Overview page: health checks, cluster topology, queries per minute and storage" loading="lazy" decoding="async">
         </div>
         <div class="tour-caption"><span>Built from</span><span class="src" id="tour-src">system.clusters · replicas · disks · query_log</span></div>
       </div>
     </div>
 
     <div class="thumbs reveal" aria-label="More screenshots">
-      <button data-full="assets/screens/02-nodes.png"><img src="assets/screens/02-nodes.png" width="1500" height="700" alt="clickview screenshot: Nodes" loading="lazy" decoding="async"><span>Nodes</span></button>
-      <button data-full="assets/screens/04-columns.png"><img src="assets/screens/04-columns.png" width="1500" height="1000" alt="clickview screenshot: Columns &amp; schema drift" loading="lazy" decoding="async"><span>Columns &amp; schema drift</span></button>
-      <button data-full="assets/screens/05-parts.png"><img src="assets/screens/05-parts.png" width="1500" height="800" alt="clickview screenshot: Parts grid" loading="lazy" decoding="async"><span>Parts grid</span></button>
-      <button data-full="assets/screens/06-replication.png"><img src="assets/screens/06-replication.png" width="1500" height="1000" alt="clickview screenshot: Replication" loading="lazy" decoding="async"><span>Replication</span></button>
-      <button data-full="assets/screens/08-merges.png"><img src="assets/screens/08-merges.png" width="1500" height="900" alt="clickview screenshot: Merges &amp; mutations" loading="lazy" decoding="async"><span>Merges &amp; mutations</span></button>
-      <button data-full="assets/screens/14-ttl-table.png"><img src="assets/screens/14-ttl-table.png" width="1500" height="1100" alt="clickview screenshot: TTL of one table" loading="lazy" decoding="async"><span>TTL of one table</span></button>
-      <button data-full="assets/screens/explore-time-field.jpg"><img src="assets/screens/explore-time-field.jpg" width="800" height="506" alt="clickview screenshot: Explore: time field" loading="lazy" decoding="async"><span>Explore: time field</span></button>
-      <button data-full="assets/screens/explore-field-editor.jpg"><img src="assets/screens/explore-field-editor.jpg" width="800" height="500" alt="clickview screenshot: Explore: field editor" loading="lazy" decoding="async"><span>Explore: field editor</span></button>
-      <button data-full="assets/screens/12-settings.png"><img src="assets/screens/12-settings.png" width="1500" height="900" alt="clickview screenshot: Server settings" loading="lazy" decoding="async"><span>Server settings</span></button>
-      <button data-full="assets/screens/settings-backup.jpg"><img src="assets/screens/settings-backup.jpg" width="800" height="609" alt="clickview screenshot: Settings export / import" loading="lazy" decoding="async"><span>Settings export / import</span></button>
+      <button data-full="assets/screens/02-nodes.png"><img src="assets/screens/02-nodes.png" width="1500" height="700" alt="partwarden screenshot: Nodes" loading="lazy" decoding="async"><span>Nodes</span></button>
+      <button data-full="assets/screens/04-columns.png"><img src="assets/screens/04-columns.png" width="1500" height="1000" alt="partwarden screenshot: Columns &amp; schema drift" loading="lazy" decoding="async"><span>Columns &amp; schema drift</span></button>
+      <button data-full="assets/screens/05-parts.png"><img src="assets/screens/05-parts.png" width="1500" height="800" alt="partwarden screenshot: Parts grid" loading="lazy" decoding="async"><span>Parts grid</span></button>
+      <button data-full="assets/screens/06-replication.png"><img src="assets/screens/06-replication.png" width="1500" height="1000" alt="partwarden screenshot: Replication" loading="lazy" decoding="async"><span>Replication</span></button>
+      <button data-full="assets/screens/08-merges.png"><img src="assets/screens/08-merges.png" width="1500" height="900" alt="partwarden screenshot: Merges &amp; mutations" loading="lazy" decoding="async"><span>Merges &amp; mutations</span></button>
+      <button data-full="assets/screens/14-ttl-table.png"><img src="assets/screens/14-ttl-table.png" width="1500" height="1100" alt="partwarden screenshot: TTL of one table" loading="lazy" decoding="async"><span>TTL of one table</span></button>
+      <button data-full="assets/screens/explore-time-field.jpg"><img src="assets/screens/explore-time-field.jpg" width="800" height="506" alt="partwarden screenshot: Explore: time field" loading="lazy" decoding="async"><span>Explore: time field</span></button>
+      <button data-full="assets/screens/explore-field-editor.jpg"><img src="assets/screens/explore-field-editor.jpg" width="800" height="500" alt="partwarden screenshot: Explore: field editor" loading="lazy" decoding="async"><span>Explore: field editor</span></button>
+      <button data-full="assets/screens/12-settings.png"><img src="assets/screens/12-settings.png" width="1500" height="900" alt="partwarden screenshot: Server settings" loading="lazy" decoding="async"><span>Server settings</span></button>
+      <button data-full="assets/screens/settings-backup.jpg"><img src="assets/screens/settings-backup.jpg" width="800" height="609" alt="partwarden screenshot: Settings export / import" loading="lazy" decoding="async"><span>Settings export / import</span></button>
     </div>
   </div>
 </section>
@@ -395,7 +395,7 @@
       <span class="eyebrow">Example</span>
       <h2>One distributed query, seen as a tree.</h2>
       <p><code>SELECT country, count() FROM events GROUP BY country</code> is sent to <code>ch-1</code>, where <code>events</code> is a
-        Distributed table over 2 shards. ClickHouse records two rows in <code>system.processes</code> on two different nodes. clickview joins them.</p>
+        Distributed table over 2 shards. ClickHouse records two rows in <code>system.processes</code> on two different nodes. partwarden joins them.</p>
     </div>
 
     <div class="example reveal">
@@ -419,8 +419,8 @@
       </div>
     </div>
     <p class="note reveal">Shard 1 is answered by <code>ch-1</code> itself (a local read, not a separate query) and shard 2 by <code>ch-4</code>.
-      Killing the parent stops its sub-queries with it. If the query is running on another node, clickview retries with
-      <code>KILL QUERY ON CLUSTER</code> and counts the result in <code>clickview_kills_total</code>.</p>
+      Killing the parent stops its sub-queries with it. If the query is running on another node, partwarden retries with
+      <code>KILL QUERY ON CLUSTER</code> and counts the result in <code>partwarden_kills_total</code>.</p>
   </div>
 </section>
 
@@ -430,7 +430,7 @@
     <div class="section-head reveal">
       <span class="eyebrow">Roles &amp; safety</span>
       <h2>Safe to hand to the whole team.</h2>
-      <p>Every statement must pass two gates: the clickview role, then the ClickHouse account's grants. Reads always run with <code>readonly=2</code>, so ClickHouse itself refuses a read that would change anything.</p>
+      <p>Every statement must pass two gates: the partwarden role, then the ClickHouse account's grants. Reads always run with <code>readonly=2</code>, so ClickHouse itself refuses a read that would change anything.</p>
     </div>
 
     <div class="two">
@@ -474,17 +474,17 @@
         <h3>Metrics ClickHouse doesn't export</h3>
         <p>Cluster-wide answers, served from a cached snapshot.</p>
         <div class="metrics-list">
-          <div><span>clickview_parts_max_per_partition</span><span>worst partition</span></div>
-          <div><span>clickview_mutations_failing</span><span>with a fail reason</span></div>
-          <div><span>clickview_nodes_unreachable</span><span>missing nodes</span></div>
-          <div><span>clickview_queries_max_elapsed_seconds</span><span>oldest query</span></div>
+          <div><span>partwarden_parts_max_per_partition</span><span>worst partition</span></div>
+          <div><span>partwarden_mutations_failing</span><span>with a fail reason</span></div>
+          <div><span>partwarden_nodes_unreachable</span><span>missing nodes</span></div>
+          <div><span>partwarden_queries_max_elapsed_seconds</span><span>oldest query</span></div>
         </div>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>alerts.yaml</span><button class="copy" data-copy="alert-yaml">copy</button></div>
 <pre id="alert-yaml"><span class="c-dim">- </span><span class="c-blu">alert</span>: ClickHouseTooManyParts
-  <span class="c-blu">expr</span>: <span class="c-amb">clickview_parts_max_per_partition</span>
+  <span class="c-blu">expr</span>: <span class="c-amb">partwarden_parts_max_per_partition</span>
     &gt; 0.5 * on(cluster) group_left
-    <span class="c-amb">clickview_parts_to_delay_insert</span>
+    <span class="c-amb">partwarden_parts_to_delay_insert</span>
   <span class="c-blu">for</span>: 10m</pre>
         </div>
       </div>
@@ -498,7 +498,7 @@
     <div class="section-head reveal">
       <span class="eyebrow">Tenant features</span>
       <h2>Everything is free. For one engineer or the whole team.</h2>
-      <p>clickview has no paid edition and no license key. Alerts, dashboards, reports, an audit trail and a fleet view are built in, open source and on for everyone, with as many clusters as you like.</p>
+      <p>partwarden has no paid edition and no license key. Alerts, dashboards, reports, an audit trail and a fleet view are built in, open source and on for everyone, with as many clusters as you like.</p>
     </div>
 
     <div class="two">
@@ -519,7 +519,7 @@
           <div class="term-bar"><i></i><i></i><i></i><span>config.yaml</span><button class="copy" data-copy="tenant-yaml">copy</button></div>
 <pre id="tenant-yaml"><span class="c-blu">storage</span>:
   <span class="c-blu">type</span>: sqlite
-  <span class="c-blu">path</span>: /var/lib/clickview/clickview.db
+  <span class="c-blu">path</span>: /var/lib/partwarden/partwarden.db
 <span class="c-blu">tenant</span>:
   <span class="c-blu">channels</span>:
     - { <span class="c-blu">name</span>: ops-slack, <span class="c-blu">type</span>: slack, <span class="c-blu">url</span>: ${SLACK_WEBHOOK_URL} }</pre>
@@ -528,12 +528,12 @@
     </div>
 
     <div class="thumbs reveal" aria-label="Tenant feature screenshots">
-      <button data-full="assets/screens/tenant-02-alerts.png"><img src="assets/screens/tenant-02-alerts.png" width="2880" height="1800" alt="clickview screenshot: Alerts" loading="lazy" decoding="async"><span>Alerts</span></button>
-      <button data-full="assets/screens/tenant-03-alert-editor.png"><img src="assets/screens/tenant-03-alert-editor.png" width="2880" height="1800" alt="clickview screenshot: Alert editor" loading="lazy" decoding="async"><span>Alert editor</span></button>
-      <button data-full="assets/screens/tenant-04-dashboard.png"><img src="assets/screens/tenant-04-dashboard.png" width="2880" height="1800" alt="clickview screenshot: Dashboard" loading="lazy" decoding="async"><span>Dashboard</span></button>
-      <button data-full="assets/screens/tenant-07-audit.png"><img src="assets/screens/tenant-07-audit.png" width="2880" height="1800" alt="clickview screenshot: Audit log" loading="lazy" decoding="async"><span>Audit log</span></button>
-      <button data-full="assets/screens/tenant-05-reports.png"><img src="assets/screens/tenant-05-reports.png" width="2880" height="1800" alt="clickview screenshot: Scheduled reports" loading="lazy" decoding="async"><span>Scheduled reports</span></button>
-      <button data-full="assets/screens/tenant-01-fleet.png"><img src="assets/screens/tenant-01-fleet.png" width="2880" height="1800" alt="clickview screenshot: Fleet view" loading="lazy" decoding="async"><span>Fleet view</span></button>
+      <button data-full="assets/screens/tenant-02-alerts.png"><img src="assets/screens/tenant-02-alerts.png" width="2880" height="1800" alt="partwarden screenshot: Alerts" loading="lazy" decoding="async"><span>Alerts</span></button>
+      <button data-full="assets/screens/tenant-03-alert-editor.png"><img src="assets/screens/tenant-03-alert-editor.png" width="2880" height="1800" alt="partwarden screenshot: Alert editor" loading="lazy" decoding="async"><span>Alert editor</span></button>
+      <button data-full="assets/screens/tenant-04-dashboard.png"><img src="assets/screens/tenant-04-dashboard.png" width="2880" height="1800" alt="partwarden screenshot: Dashboard" loading="lazy" decoding="async"><span>Dashboard</span></button>
+      <button data-full="assets/screens/tenant-07-audit.png"><img src="assets/screens/tenant-07-audit.png" width="2880" height="1800" alt="partwarden screenshot: Audit log" loading="lazy" decoding="async"><span>Audit log</span></button>
+      <button data-full="assets/screens/tenant-05-reports.png"><img src="assets/screens/tenant-05-reports.png" width="2880" height="1800" alt="partwarden screenshot: Scheduled reports" loading="lazy" decoding="async"><span>Scheduled reports</span></button>
+      <button data-full="assets/screens/tenant-01-fleet.png"><img src="assets/screens/tenant-01-fleet.png" width="2880" height="1800" alt="partwarden screenshot: Fleet view" loading="lazy" decoding="async"><span>Fleet view</span></button>
     </div>
   </div>
 </section>
@@ -559,8 +559,8 @@
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>bash</span><button class="copy" data-copy="c-demo">copy</button></div>
 <pre id="c-demo"><span class="c-dim"># needs only the clickhouse binary (brew install clickhouse)</span>
-git clone https://github.com/hartfordfive/clickview
-cd clickview
+git clone https://github.com/hartfordfive/partwarden
+cd partwarden
 make demo        <span class="c-dim"># 4 nodes, test data and load</span>
 <span class="c-dim"># open http://127.0.0.1:8090</span>
 
@@ -570,7 +570,7 @@ make demo-stop   <span class="c-dim"># when you're done</span></pre>
           <h3>What <code>make demo</code> starts</h3>
           <ol>
             <li>4 ClickHouse servers on 127.0.0.1: 2 shards × 2 replicas, with Keeper.</li>
-            <li>A <code>clickview_demo</code> database: Distributed tables, a ReplacingMergeTree, a materialized view.</li>
+            <li>A <code>partwarden_demo</code> database: Distributed tables, a ReplacingMergeTree, a materialized view.</li>
             <li>A load generator: slow SELECTs, INSERTs, a few errors and one mutation that fails on purpose.</li>
           </ol>
           <p>Prefer containers? The repo has a Docker Compose guide for a 2-replica cluster with Keeper.</p>
@@ -584,12 +584,12 @@ make demo-stop   <span class="c-dim"># when you're done</span></pre>
           <div class="term-bar"><i></i><i></i><i></i><span>bash</span><button class="copy" data-copy="c-bin">copy</button></div>
 <pre id="c-bin">VERSION=0.2.0
 PLATFORM=linux-amd64   <span class="c-dim"># or darwin-arm64, windows-amd64…</span>
-curl -LO https://github.com/hartfordfive/clickview/releases/download/$VERSION/clickview-$VERSION-$PLATFORM.tgz
-tar xzf clickview-$VERSION-$PLATFORM.tgz
-cd clickview-$VERSION-$PLATFORM
+curl -LO https://github.com/hartfordfive/partwarden/releases/download/$VERSION/partwarden-$VERSION-$PLATFORM.tgz
+tar xzf partwarden-$VERSION-$PLATFORM.tgz
+cd partwarden-$VERSION-$PLATFORM
 
 cp config.example.yaml config.yaml   <span class="c-dim"># list your clusters</span>
-./clickview run -c config.yaml</pre>
+./partwarden run -c config.yaml</pre>
         </div>
         <div class="install-side">
           <h3>The smallest config</h3>
@@ -608,17 +608,17 @@ cp config.example.yaml config.yaml   <span class="c-dim"># list your clusters</s
       <div class="install-grid">
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>bash</span><button class="copy" data-copy="c-docker">copy</button></div>
-<pre id="c-docker">git clone https://github.com/hartfordfive/clickview && cd clickview
-make docker     <span class="c-dim"># builds clickview:latest (distroless)</span>
+<pre id="c-docker">git clone https://github.com/hartfordfive/partwarden && cd partwarden
+make docker     <span class="c-dim"># builds partwarden:latest (distroless)</span>
 
 docker run --rm -p 8080:8080 \
-  -v $PWD/config.yaml:/etc/clickview/config.yaml:ro \
+  -v $PWD/config.yaml:/etc/partwarden/config.yaml:ro \
   -e CH_PROD_PASSWORD \
-  clickview:latest</pre>
+  partwarden:latest</pre>
         </div>
         <div class="install-side">
           <h3>Inside a container</h3>
-          <p>The container must listen on <code>":8080"</code> instead of loopback, and clickview requires logins for that. Add an <code>auth:</code> block:</p>
+          <p>The container must listen on <code>":8080"</code> instead of loopback, and partwarden requires logins for that. Add an <code>auth:</code> block:</p>
           <div class="term">
             <div class="term-bar"><i></i><i></i><i></i><span>config.yaml</span></div>
 <pre><span class="c-blu">listen</span>: <span class="c-grn">":8080"</span>
@@ -636,10 +636,10 @@ docker run --rm -p 8080:8080 \
       <div class="install-grid">
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>bash · Go 1.24+</span><button class="copy" data-copy="c-src">copy</button></div>
-<pre id="c-src">git clone https://github.com/hartfordfive/clickview && cd clickview
-make build      <span class="c-dim"># → bin/clickview</span>
+<pre id="c-src">git clone https://github.com/hartfordfive/partwarden && cd partwarden
+make build      <span class="c-dim"># → bin/partwarden</span>
 make test       <span class="c-dim"># go vet, go test, node --check app.js</span>
-./bin/clickview run -c config.yaml
+./bin/partwarden run -c config.yaml
 
 make release    <span class="c-dim"># 6 platforms + SHA256SUMS in dist/</span></pre>
         </div>
@@ -647,11 +647,11 @@ make release    <span class="c-dim"># 6 platforms + SHA256SUMS in dist/</span></
           <h3>Command line</h3>
           <div class="term">
             <div class="term-bar"><i></i><i></i><i></i><span>usage</span></div>
-<pre>clickview run -c config.yaml [-listen :8080] [-debug]
-clickview version
-clickview help</pre>
+<pre>partwarden run -c config.yaml [-listen :8080] [-debug]
+partwarden version
+partwarden help</pre>
           </div>
-          <p>Next: <a href="https://github.com/hartfordfive/clickview/blob/main/SETUP.md">SETUP.md</a> has the ClickHouse account and grants for each role.</p>
+          <p>Next: <a href="https://github.com/hartfordfive/partwarden/blob/main/SETUP.md">SETUP.md</a> has the ClickHouse account and grants for each role.</p>
         </div>
       </div>
     </div>
@@ -664,11 +664,11 @@ clickview help</pre>
     <h2>Stop guessing what your cluster is doing.</h2>
     <p>Free and open source under the Apache 2.0 license. Every feature, for everyone.</p>
     <div class="cta-row">
-      <a class="btn primary" href="https://github.com/hartfordfive/clickview">
+      <a class="btn primary" href="https://github.com/hartfordfive/partwarden">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L8 12.6l-4.8 2.5.9-5.4L.2 5.9l5.4-.8z"/></svg>
         Star on GitHub
       </a>
-      <a class="btn" href="#install">Install clickview</a>
+      <a class="btn" href="#install">Install partwarden</a>
     </div>
   </div>
 </section>
@@ -679,14 +679,14 @@ clickview help</pre>
   <div class="wrap">
     <a class="brand" href="#top">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 23V12M14 23V8M19 23v-7M24 23V10" stroke="#0d0f14" stroke-width="3" stroke-linecap="round"/></svg>
-      clickview
+      partwarden
     </a>
     <span>© 2026 Alain Lefebvre · Apache 2.0</span>
     <div class="links">
-      <a href="https://github.com/hartfordfive/clickview">GitHub</a>
-      <a href="https://github.com/hartfordfive/clickview/blob/main/SETUP.md">Setup guide</a>
-      <a href="https://github.com/hartfordfive/clickview/blob/main/docs/demo-cluster.md">Docker demo</a>
-      <a href="https://github.com/hartfordfive/clickview/issues">Issues</a>
+      <a href="https://github.com/hartfordfive/partwarden">GitHub</a>
+      <a href="https://github.com/hartfordfive/partwarden/blob/main/SETUP.md">Setup guide</a>
+      <a href="https://github.com/hartfordfive/partwarden/blob/main/docs/demo-cluster.md">Docker demo</a>
+      <a href="https://github.com/hartfordfive/partwarden/issues">Issues</a>
       <a href="https://github.com/hartfordfive/esadmin">esadmin</a>
     </div>
   </div>

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"clickview/internal/store"
+	"partwarden/internal/store"
 )
 
 // Collection is a list of records kept in memory and written through to

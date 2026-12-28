@@ -259,7 +259,7 @@ pre.json { background: var(--panel); border: 1px solid var(--border); border-rad
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tpill.t-text { background: #1d2a44; color: #84a8ff; } :root:not([data-theme="light"]) .tpill.t-num { background: #3a2a18; color: #f0a35e; } :root:not([data-theme="light"]) .tpill.t-date { background: #2d2340; color: #c39bff; } :root:not([data-theme="light"]) .tpill.t-bool { background: #3b1f2d; color: #f08cba; } :root:not([data-theme="light"]) .tpill.t-vec { background: #3a3217; color: #e8c95a; } }
 .card .sub { overflow-wrap: anywhere; }
 
-/* ---- clickview additions ---- */
+/* ---- partwarden additions ---- */
 .brand svg { color: var(--accent); }
 .nav-sep { margin: 10px 12px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .topo-pill { font-family: var(--mono); font-size: 11.5px; }

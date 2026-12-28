@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/config"
-	"clickview/internal/sqlguard"
-	"clickview/internal/tenant"
+	"partwarden/internal/config"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
 )
 
 // ---- users and roles ----
@@ -137,7 +137,7 @@ func (s *Server) auth(next http.Handler) http.Handler {
 				slog.Warn("login failed", "user", name, "remote", ip)
 				s.tenant.Record(tenant.Event{User: name, Remote: ip, Action: "login.failed", Target: r.URL.Path, Outcome: "refused"})
 			}
-			w.Header().Set("WWW-Authenticate", `Basic realm="clickview", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="partwarden", charset="UTF-8"`)
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -176,9 +176,9 @@ func permitted(role string, clusterReadOnly bool, class sqlguard.Class) bool {
 
 // csrfHeader must be on every request that changes something. Browsers
 // cannot add a custom header to a cross-site request without a CORS
-// preflight, which clickview never approves, so a malicious page cannot make
+// preflight, which partwarden never approves, so a malicious page cannot make
 // a logged-in browser kill queries or drop tables.
-const csrfHeader = "X-Clickview-Request"
+const csrfHeader = "X-Partwarden-Request"
 
 func isSafeMethod(m string) bool {
 	return m == http.MethodGet || m == http.MethodHead || m == http.MethodOptions

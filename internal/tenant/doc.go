@@ -1,4 +1,4 @@
-// Package tenant holds clickview's tenant features: alerting, shared views and
+// Package tenant holds partwarden's tenant features: alerting, shared views and
 // dashboards, the audit log, scheduled reports and the fleet summary.
 // They are free and always on; the package name is historical.
 //

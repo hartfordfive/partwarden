@@ -9,12 +9,12 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/metrics"
-	"clickview/internal/sqlguard"
-	"clickview/internal/tenant"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/metrics"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
+	"partwarden/internal/topology"
 )
 
 func TestPermittedByRole(t *testing.T) {
@@ -127,7 +127,7 @@ func do(h http.Handler, method, path, user, pass, body string, hdr map[string]st
 	return w
 }
 
-var csrf = map[string]string{"X-Clickview-Request": "1"}
+var csrf = map[string]string{"X-Partwarden-Request": "1"}
 
 const q = "/api/clusters/c1/query"
 
@@ -137,10 +137,10 @@ func TestCSRFAndHost(t *testing.T) {
 	if w := do(h, "POST", q, "", "", drop, nil); w.Code != 403 {
 		t.Fatalf("without CSRF header: got %d", w.Code)
 	}
-	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Clickview-Request": "1", "Sec-Fetch-Site": "cross-site"}); w.Code != 403 {
+	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Partwarden-Request": "1", "Sec-Fetch-Site": "cross-site"}); w.Code != 403 {
 		t.Fatalf("cross-site: got %d", w.Code)
 	}
-	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Clickview-Request": "1", "Origin": "https://evil.example"}); w.Code != 403 {
+	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Partwarden-Request": "1", "Origin": "https://evil.example"}); w.Code != 403 {
 		t.Fatalf("cross-origin: got %d", w.Code)
 	}
 	if n := len(f.seen()); n != 0 {

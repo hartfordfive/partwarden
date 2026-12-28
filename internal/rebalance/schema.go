@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // systemDBs are never copied.
@@ -48,7 +48,7 @@ type SchemaReport struct {
 	Objects int       `json:"objects"` // databases + tables seen on any node
 	Missing []Missing `json:"missing"`
 	// Differ lists tables whose definition is not the same everywhere
-	// (informational: clickview never alters existing tables).
+	// (informational: partwarden never alters existing tables).
 	Differ   []string `json:"differ"`
 	Warnings []string `json:"warnings"`
 }

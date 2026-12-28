@@ -2,7 +2,7 @@
 
 This sets up a small but real ClickHouse cluster on your Mac with Docker Compose:
 two ClickHouse servers that **replicate each other** (one shard, two replicas)
-and one **ClickHouse Keeper** that coordinates them. Then you point clickview at it.
+and one **ClickHouse Keeper** that coordinates them. Then you point partwarden at it.
 
 Everything is in [`docker/cluster/`](../docker/cluster) in this repo. Data is kept on
 your Mac under `/Users/alain/apps/clickhouse/cluster`, so it survives `docker compose down`.
@@ -11,7 +11,7 @@ your Mac under `/Users/alain/apps/clickhouse/cluster`, so it survives `docker co
                          your Mac
  ┌──────────────────────────────────────────────────────────────────────────┐
  │                                                                          │
- │   clickview  ──HTTP──▶ localhost:8124 ─┐        ┌─ localhost:8125 ◀──HTTP  │
+ │   partwarden ──HTTP─▶ localhost:8124 ─┐        ┌─ localhost:8125 ◀──HTTP  │
  │   (127.0.0.1:8080)                   │        │                          │
  │  ┌─ Docker network "ch-lab_default" ─┼────────┼───────────────────────┐  │
  │  │                                   ▼        ▼                       │  │
@@ -98,7 +98,7 @@ becomes `/clickhouse/tables/01/lab/events` and replica `ch1` on ch1, and replica
 ## 3. Start it
 
 ```bash
-cd ~/code/github.com/hartfordfive/clickview/docker/cluster
+cd ~/code/github.com/hartfordfive/partwarden/docker/cluster
 ```
 ```bash
 CLICKHOUSE_PASSWORD=changeme docker compose up -d
@@ -178,22 +178,22 @@ INSERT ──▶ ch1 writes part all_0_0_0 ──▶ logs "new part" in Keeper �
 For more realistic data, load OpenTelemetry logs (a replicated table plus a Distributed one):
 
 ```bash
-cd ~/code/github.com/hartfordfive/clickview
+cd ~/code/github.com/hartfordfive/partwarden
 ```
 ```bash
 scripts/otel-logs.sh -u http://localhost:8124 -c lab -n 5m
 ```
 
-## 6. Point clickview at it
+## 6. Point partwarden at it
 
-Create `config.yaml` in the clickview folder (or add the `lab` entry to the one you have):
+Create `config.yaml` in the partwarden folder (or add the `lab` entry to the one you have):
 
 ```yaml
 listen: "127.0.0.1:8080"
 clusters:
   - name: lab
     description: Docker lab (1 shard × 2 replicas)
-    # Both nodes: clickview uses one and moves to the other if it stops answering.
+    # Both nodes: partwarden uses one and moves to the other if it stops answering.
     urls: [http://localhost:8124, http://localhost:8125]
     username: default
     password: ${CH_PASSWORD}
@@ -201,13 +201,13 @@ clusters:
 ```
 
 ```bash
-make build && CH_PASSWORD=changeme ./bin/clickview run -c config.yaml
+make build && CH_PASSWORD=changeme ./bin/partwarden run -c config.yaml
 ```
 
 Open http://127.0.0.1:8080. The pill next to the health badge shows `lab · 1 shard · 2 nodes`,
 the Overview shows the two replicas, and Nodes, Parts, Replication and TTL show both servers.
 
-To have your single-node container in the same clickview, add it as a second entry:
+To have your single-node container in the same partwarden, add it as a second entry:
 
 ```yaml
   - name: docker
@@ -221,7 +221,7 @@ To have your single-node container in the same clickview, add it as a second ent
 
 | Try this | Then look at |
 |---|---|
-| `docker stop ch-lab-2` | Overview turns red ("1 of 2 nodes unreachable"); clickview keeps working through ch1. `docker start ch-lab-2` and watch it catch up on Replication. |
+| `docker stop ch-lab-2` | Overview turns red ("1 of 2 nodes unreachable"); partwarden keeps working through ch1. `docker start ch-lab-2` and watch it catch up on Replication. |
 | `docker stop ch-lab-keeper` | Replication: tables go **read-only** (inserts fail without Keeper). Start it again and they recover. |
 | `ALTER TABLE lab.events MODIFY TTL ts + INTERVAL 7 DAY` (no `ON CLUSTER`) | The replicated ALTER reaches both replicas anyway: replication carries it. On a 2-shard cluster it would not, and the TTL page would show "TTL differs between nodes". |
 | A slow query: `SELECT count() FROM clusterAllReplicas('lab', lab.events) WHERE sleepEachRow(0.01) = 0 SETTINGS max_block_size = 100` | Running queries: the query on one node and its sub-query on the other, with a Kill button. |

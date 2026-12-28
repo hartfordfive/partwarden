@@ -1,4 +1,4 @@
-// clickview UI: plain JavaScript, no build step, no framework.
+// partwarden UI: plain JavaScript, no build step, no framework.
 // Routing is hash based: #/<cluster>/<page>[?query]
 // Every page is built from SQL over ClickHouse system tables, sent through
 // POST /api/clusters/<cluster>/query. When the cluster has several nodes the
@@ -132,35 +132,24 @@ const oneLine = (sql, n = 160) => { const s = String(sql || "").replace(/\s+/g, 
 
 // ---------------------------------------------------------------- preferences (localStorage)
 //
-// Everything clickview remembers is read and written in localStorage under
-// keys starting with "clickview.". prefsync.js keeps these keys on the server
+// Everything partwarden remembers is read and written in localStorage under
+// keys starting with "partwarden.". prefsync.js keeps these keys on the server
 // for the signed-in user (the storage: backend), so they follow the user to
 // any browser; localStorage is the working copy:
 //
-//   clickview.prefs                    page choices: filters, checkboxes, ranges, limits, refresh…
-//   clickview.consoleTabs              SQL console tabs
-//   clickview.history                  SQL console history (last 40)
-//   clickview.rf.<cluster>.<db>.<t>    dynamic fields of a table (Explore)
-//   clickview.cols.<cluster>.<db>.<t>  columns shown for a table (Explore)
-//   clickview.explore.<cluster>        last table opened in Explore
-//   clickview.time.<cluster>.<db>.<t>  time field chosen for a table (Explore; "" = none)
+//   partwarden.prefs                   page choices: filters, checkboxes, ranges, limits, refresh…
+//   partwarden.consoleTabs             SQL console tabs
+//   partwarden.history                 SQL console history (last 40)
+//   partwarden.rf.<cluster>.<db>.<t>   dynamic fields of a table (Explore)
+//   partwarden.cols.<cluster>.<db>.<t> columns shown for a table (Explore)
+//   partwarden.explore.<cluster>       last table opened in Explore
+//   partwarden.time.<cluster>.<db>.<t> time field chosen for a table (Explore; "" = none)
 //
 // No credentials are ever stored: the ClickHouse passwords stay in the
 // server's YAML config. Settings → Export writes these keys to a JSON file
 // (with passwords found in saved SQL redacted) and Import restores them.
 
-// The tool used to be called chadmin: carry its saved settings over once.
-(() => {
-  try {
-    const has = (pre) => { for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith(pre)) return true; return false; };
-    if (has("clickview.") || !has("chadmin.")) return;
-    const keys = [];
-    for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith("chadmin.")) keys.push(localStorage.key(i));
-    keys.forEach((k) => localStorage.setItem("clickview." + k.slice(8), localStorage.getItem(k)));
-  } catch (_) { /* storage blocked */ }
-})();
-
-const PREFS_KEY = "clickview.prefs";
+const PREFS_KEY = "partwarden.prefs";
 const prefs = (() => {
   let data = {};
   try { data = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (_) { data = {}; }
@@ -217,16 +206,16 @@ document.addEventListener("change", (e) => {
 // What an exported file may contain, and how to check each value.
 const ident_ = (s) => typeof s === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(s);
 const PREF_SCHEMA = [
-  { re: /^clickview\.prefs$/, ok: (v) => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every((x) => ["string", "number", "boolean"].includes(typeof x) || x === null || (typeof x === "object" && JSON.stringify(x).length < 2000)), what: "page preferences" },
-  { re: /^clickview\.consoleTabs$/, ok: (v) => v && Array.isArray(v.tabs) && v.tabs.length <= MAX_TABS && v.tabs.every((t) => typeof t.id === "string" && typeof t.name === "string" && typeof t.sql === "string"), what: "SQL console tabs" },
-  { re: /^clickview\.history$/, ok: (v) => Array.isArray(v) && v.length <= 100 && v.every((x) => typeof x === "string"), what: "SQL console history" },
-  { re: /^clickview\.rf\.[^.]+\.[^.]+\..+$/, ok: (v) => Array.isArray(v) && v.length <= 200 && v.every((f) => ident_(f.name) && typeof f.expr === "string" && f.expr.length < 5000 && (f.type ?? "") in RF_TYPES), what: "dynamic fields" },
-  { re: /^clickview\.cols\.[^.]+\.[^.]+\..+$/, ok: (v) => Array.isArray(v) && v.every((x) => typeof x === "string"), what: "Explore columns" },
-  { re: /^clickview\.explore\.[^.]+$/, ok: (v) => typeof v === "string" && v.length < 600, what: "last Explore table" },
-  { re: /^clickview\.time\.[^.]+\.[^.]+\..+$/, ok: (v) => typeof v === "string" && v.length < 300, what: "Explore time fields" },
+  { re: /^partwarden\.prefs$/, ok: (v) => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every((x) => ["string", "number", "boolean"].includes(typeof x) || x === null || (typeof x === "object" && JSON.stringify(x).length < 2000)), what: "page preferences" },
+  { re: /^partwarden\.consoleTabs$/, ok: (v) => v && Array.isArray(v.tabs) && v.tabs.length <= MAX_TABS && v.tabs.every((t) => typeof t.id === "string" && typeof t.name === "string" && typeof t.sql === "string"), what: "SQL console tabs" },
+  { re: /^partwarden\.history$/, ok: (v) => Array.isArray(v) && v.length <= 100 && v.every((x) => typeof x === "string"), what: "SQL console history" },
+  { re: /^partwarden\.rf\.[^.]+\.[^.]+\..+$/, ok: (v) => Array.isArray(v) && v.length <= 200 && v.every((f) => ident_(f.name) && typeof f.expr === "string" && f.expr.length < 5000 && (f.type ?? "") in RF_TYPES), what: "dynamic fields" },
+  { re: /^partwarden\.cols\.[^.]+\.[^.]+\..+$/, ok: (v) => Array.isArray(v) && v.every((x) => typeof x === "string"), what: "Explore columns" },
+  { re: /^partwarden\.explore\.[^.]+$/, ok: (v) => typeof v === "string" && v.length < 600, what: "last Explore table" },
+  { re: /^partwarden\.time\.[^.]+\.[^.]+\..+$/, ok: (v) => typeof v === "string" && v.length < 300, what: "Explore time fields" },
 ];
 // Values that are plain strings in localStorage rather than JSON.
-const RAW_KEYS = /^clickview\.(explore|time)\./;
+const RAW_KEYS = /^partwarden\.(explore|time)\./;
 const prefKind = (k) => PREF_SCHEMA.find((s) => s.re.test(k));
 
 // redactSQL removes secrets that a saved statement may hold:
@@ -250,17 +239,17 @@ function buildExport() {
   let redacted = 0;
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (!k.startsWith("clickview.") || !prefKind(k)) continue;
+    if (!k.startsWith("partwarden.") || !prefKind(k)) continue;
     const raw = localStorage.getItem(k);
     let v = raw;
     if (!RAW_KEYS.test(k)) { try { v = JSON.parse(raw); } catch (_) { continue; } }
     const red = (x) => { const r = redactSQL(x); if (r !== x) redacted++; return r; };
-    if (k === "clickview.history") v = v.map(red);
-    if (k === "clickview.consoleTabs") v = { ...v, tabs: v.tabs.map((t) => ({ ...t, sql: red(t.sql) })) };
+    if (k === "partwarden.history") v = v.map(red);
+    if (k === "partwarden.consoleTabs") v = { ...v, tabs: v.tabs.map((t) => ({ ...t, sql: red(t.sql) })) };
     data[k] = v;
   }
-  const doc = { app: "clickview", format: 1, version: state.config.version, exported_at: new Date().toISOString(),
-    note: "clickview browser settings. Contains no credentials: ClickHouse passwords live in the server config, and passwords found in saved SQL are replaced by '***'.", data };
+  const doc = { app: "partwarden", format: 1, version: state.config.version, exported_at: new Date().toISOString(),
+    note: "partwarden browser settings. Contains no credentials: ClickHouse passwords live in the server config, and passwords found in saved SQL are replaced by '***'.", data };
   return { doc, redacted };
 }
 
@@ -269,7 +258,7 @@ function exportSettings() {
   const data = doc.data;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }));
-  a.download = `clickview-settings-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `partwarden-settings-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast(`Exported ${Object.keys(data).length} setting groups${redacted ? ` (${redacted} SQL statements had secrets redacted)` : ""}`);
@@ -277,12 +266,12 @@ function exportSettings() {
 
 // checkImport validates a parsed settings file and returns {ok, skipped}.
 function checkImport(doc) {
-  // Files exported under the old name (chadmin) are accepted too.
-  if (doc && doc.app === "chadmin" && doc.data && typeof doc.data === "object") {
-    doc = { ...doc, app: "clickview", data: Object.fromEntries(Object.entries(doc.data).map(([k, v]) => [k.replace(/^chadmin\./, "clickview."), v])) };
+  // Files exported under the tool's former names are accepted too.
+  if (doc && ["clickview", "chadmin"].includes(doc.app) && doc.data && typeof doc.data === "object") {
+    doc = { ...doc, app: "partwarden", data: Object.fromEntries(Object.entries(doc.data).map(([k, v]) => [k.replace(/^(clickview|chadmin)\./, "partwarden."), v])) };
   }
-  if (!doc || typeof doc !== "object" || doc.app !== "clickview" || doc.format !== 1 || !doc.data || typeof doc.data !== "object") {
-    throw new Error("Not a clickview settings file (expected {\"app\": \"clickview\", \"format\": 1, \"data\": {…}})");
+  if (!doc || typeof doc !== "object" || doc.app !== "partwarden" || doc.format !== 1 || !doc.data || typeof doc.data !== "object") {
+    throw new Error("Not a partwarden settings file (expected {\"app\": \"partwarden\", \"format\": 1, \"data\": {…}})");
   }
   const ok = [], skipped = [];
   for (const [k, v] of Object.entries(doc.data)) {
@@ -298,10 +287,10 @@ function settingsSummary() {
   const count = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    const kind = k.startsWith("clickview.") && prefKind(k);
+    const kind = k.startsWith("partwarden.") && prefKind(k);
     if (!kind) continue;
     let n = 1;
-    try { const v = JSON.parse(localStorage.getItem(k)); n = k === "clickview.prefs" ? Object.keys(v).length : k === "clickview.consoleTabs" ? v.tabs.length : Array.isArray(v) ? v.length : 1; } catch (_) { /* raw string */ }
+    try { const v = JSON.parse(localStorage.getItem(k)); n = k === "partwarden.prefs" ? Object.keys(v).length : k === "partwarden.consoleTabs" ? v.tabs.length : Array.isArray(v) ? v.length : 1; } catch (_) { /* raw string */ }
     count[kind.what] = (count[kind.what] || 0) + n;
   }
   return count;
@@ -311,10 +300,10 @@ function showSettings() {
   const sum = settingsSummary();
   const rows = Object.entries(sum).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="num">${fmtNum(n)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">Nothing saved yet.</td></tr>`;
   modal({ title: "Settings & backup", wide: false, body: `
-    <p>clickview remembers your choices: filters and checkboxes on every page, time ranges and row limits,
+    <p>partwarden remembers your choices: filters and checkboxes on every page, time ranges and row limits,
       auto-refresh intervals, SQL console tabs and history, and the dynamic fields and columns of Explore.
-      ${window.clickviewPrefs
-        ? `They are saved on the clickview server for <b>${esc(window.clickviewPrefs.user)}</b> (${esc(window.clickviewPrefs.storage)} storage), so they follow you to any browser.`
+      ${window.partwardenPrefs
+        ? `They are saved on the partwarden server for <b>${esc(window.partwardenPrefs.user)}</b> (${esc(window.partwardenPrefs.storage)} storage), so they follow you to any browser.`
         : `The server could not be reached, so for now they are kept in <b>this browser</b> only.`}</p>
     <table class="feat"><thead><tr><th>Saved here</th><th class="num">Items</th></tr></thead><tbody>${rows}</tbody></table>
     <h4>Export</h4>
@@ -323,15 +312,15 @@ function showSettings() {
       <code>s3(…, 'key', 'secret')</code>, <code>password = '…'</code>) are replaced by <code>'***'</code>.</p>
     <h4>Import</h4>
     <p class="small">Loads such a file. Every entry is checked first; unknown or malformed ones are skipped and listed.
-      <b>Merge</b> keeps what you have and adds or overwrites what the file holds; <b>Replace</b> clears clickview's saved settings first.</p>
+      <b>Merge</b> keeps what you have and adds or overwrites what the file holds; <b>Replace</b> clears partwarden's saved settings first.</p>
     <div class="toolbar"><input type="file" id="imp-file" accept="application/json,.json">
       <label class="check"><input type="radio" name="imp-mode" value="merge" checked> merge</label>
       <label class="check"><input type="radio" name="imp-mode" value="replace"> replace</label>
       <button id="imp-go" disabled>Import</button></div>
     <div id="imp-out"></div>`,
     buttons: [{ label: "Reset all…", cls: "danger", onClick: async () => {
-      if (!(await confirmDialog("Reset clickview settings", "<p>Forget every saved preference, console tab, history entry and dynamic field (here and on the server)? Export first if you may want them back.</p>", "Reset"))) return false;
-      clearSettings(); await window.clickviewPrefs?.flush(); location.reload();
+      if (!(await confirmDialog("Reset partwarden settings", "<p>Forget every saved preference, console tab, history entry and dynamic field (here and on the server)? Export first if you may want them back.</p>", "Reset"))) return false;
+      clearSettings(); await window.partwardenPrefs?.flush(); location.reload();
     } }, { label: "⤓ Export", cls: "primary", onClick: () => { exportSettings(); return false; } }, { label: "Close" }] });
   let parsed = null;
   $("#imp-file").onchange = async (e) => {
@@ -359,13 +348,13 @@ function showSettings() {
     }
     prefs.reload();
     toast(`Imported ${parsed.ok.length} entries; reloading`);
-    Promise.resolve(window.clickviewPrefs?.flush()).finally(() => setTimeout(() => location.reload(), 600));
+    Promise.resolve(window.partwardenPrefs?.flush()).finally(() => setTimeout(() => location.reload(), 600));
   };
 }
 
 function clearSettings() {
   const keys = [];
-  for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith("clickview.")) keys.push(localStorage.key(i));
+  for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith("partwarden.")) keys.push(localStorage.key(i));
   keys.forEach((k) => localStorage.removeItem(k));
   prefs.reload();
 }
@@ -383,7 +372,7 @@ class ApiError extends Error {
 async function raw(method, url, body) {
   // The custom header proves the request comes from this page: the server
   // refuses changes without it, which blocks cross-site request forgery.
-  const opts = { method, headers: { "X-Clickview-Request": "1" }, credentials: "same-origin" };
+  const opts = { method, headers: { "X-Partwarden-Request": "1" }, credentials: "same-origin" };
   if (body !== undefined && body !== null) {
     opts.body = typeof body === "string" ? body : JSON.stringify(body);
     opts.headers["Content-Type"] = "application/json";
@@ -425,7 +414,7 @@ async function loadTopology() {
     pill.title = `remote_servers cluster "${state.topo.cluster}"${state.topo.detected ? " (detected automatically)" : " (from config)"} used to read every node`;
   } else {
     pill.textContent = "single node";
-    pill.title = "No multi-node remote_servers cluster found (or remote_cluster: \"-\"): pages show the node clickview connects to.";
+    pill.title = "No multi-node remote_servers cluster found (or remote_cluster: \"-\"): pages show the node partwarden connects to.";
   }
 }
 
@@ -538,7 +527,7 @@ async function route() {
     a.href = `#/${encodeURIComponent(c.name)}/${a.dataset.page}`;
     a.classList.toggle("active", a.dataset.page === page);
   });
-  document.title = `${PAGES[page].title} · ${c.name} · clickview`;
+  document.title = `${PAGES[page].title} · ${c.name} · partwarden`;
   main().innerHTML = `<div class="loading">Loading…</div>`;
   if (changedCluster) { await loadTopology(); refreshHealthPill(); refreshWhoami(); }
   try {
@@ -698,7 +687,7 @@ async function refreshWhoami() {
   else { $("#whoami-name").textContent = chu; $("#whoami-sub").textContent = ""; }
 }
 
-// What each clickview feature needs from ClickHouse. `any` lists privileges
+// What each partwarden feature needs from ClickHouse. `any` lists privileges
 // (or parents, such as ALL, SYSTEM or DROP) that grant it on *.*.
 const FEATURE_CHECKS = [
   { what: "Every page (reads system.* tables)", any: ["SELECT"], on: "system" },
@@ -740,12 +729,12 @@ const chips = (xs) => (xs?.length ? xs.map((x) => `<span class="chip">${esc(x)}<
 async function showWhoami() {
   const c = state.cluster;
   const ui = state.config.user;
-  let body = `<h4>clickview</h4><dl class="kv">`;
+  let body = `<h4>partwarden</h4><dl class="kv">`;
   body += ui
-    ? `<dt>Signed in as</dt><dd><b>${esc(ui)}</b></dd><dt>clickview role</dt><dd><span class="chip">${esc(role())}</span> ${esc(ROLE_HELP[role()] || "")}</dd>`
-    : `<dt>Signed in as</dt><dd>nobody (no clickview login configured; local use only)</dd><dt>clickview role</dt><dd><span class="chip">admin</span> ${esc(ROLE_HELP.admin)}</dd>`;
+    ? `<dt>Signed in as</dt><dd><b>${esc(ui)}</b></dd><dt>partwarden role</dt><dd><span class="chip">${esc(role())}</span> ${esc(ROLE_HELP[role()] || "")}</dd>`
+    : `<dt>Signed in as</dt><dd>nobody (no partwarden login configured; local use only)</dd><dt>partwarden role</dt><dd><span class="chip">admin</span> ${esc(ROLE_HELP.admin)}</dd>`;
   if (c.read_only) body += `<dt>This cluster</dt><dd><span class="pill pill-ro">read-only</span> only read statements are sent, whatever the role</dd>`;
-  body += `</dl><p class="muted small">clickview can never do more than the ClickHouse account below allows. Its own role only narrows that down.</p>`;
+  body += `</dl><p class="muted small">partwarden can never do more than the ClickHouse account below allows. Its own role only narrows that down.</p>`;
   body += `<h4>ClickHouse account on ${esc(c.name)}</h4><div id="who-ch"><div class="loading">Loading…</div></div>`;
   modal({ title: "Who am I", body, buttons: [{ label: "Close" }], wide: true });
 
@@ -769,7 +758,7 @@ async function showWhoami() {
       <dt>Enabled roles</dt><dd>${chips(roles.map((r) => r.role_name))}</dd>
       <dt>Profile limits</dt><dd>max_memory_usage=${fmtBytes(me.max_mem)} · max_execution_time=${esc(me.max_time)}s</dd>
     </dl>`;
-    h += `<h4>What this ClickHouse account allows in clickview</h4><table class="feat"><tbody>${featureCheck(grants).map((r) => `<tr>
+    h += `<h4>What this ClickHouse account allows in partwarden</h4><table class="feat"><tbody>${featureCheck(grants).map((r) => `<tr>
       <td class="${r.ok === true ? "yes" : r.ok === false ? "no" : "muted"}">${r.ok === true ? "✓" : r.ok === false ? "✗" : "~"}</td>
       <td>${esc(r.what)}</td><td class="muted small">${esc(r.any.join(" / "))}</td></tr>`).join("")}</tbody></table>
       <p class="muted small">✓ granted on all databases · ~ granted on some databases only · ✗ not granted. Worked out from SHOW GRANTS; ClickHouse has the final word.</p>`;
@@ -792,7 +781,7 @@ function topologyHTML() {
   t.nodes.forEach((n) => (shards[n.shard_num] = shards[n.shard_num] || []).push(n));
   return `<div class="topo">${Object.entries(shards).map(([s, reps]) => `
     <div class="shard-box"><h3>Shard ${esc(s)}</h3>${reps.map((n) => `
-      <div class="replica ${n.is_local ? "local" : ""}" title="${n.is_local ? "clickview is connected to this node" : ""}">
+      <div class="replica ${n.is_local ? "local" : ""}" title="${n.is_local ? "partwarden is connected to this node" : ""}">
         <span class="dot ${n.errors_count ? "yellow" : "green"}"></span><b>replica ${esc(n.replica_num)}</b>
         <span class="mono">${esc(n.host_name)}:${esc(n.port)}</span>${n.errors_count ? `<span class="badge warn" title="errors_count in system.clusters">${fmtNum(n.errors_count)} errors</span>` : ""}
       </div>`).join("")}</div>`).join("")}</div>`;
@@ -820,7 +809,7 @@ async function renderOverview(el) {
     sql(`SELECT sumIf(value, metric = 'MemoryTracking') AS used FROM ${S("metrics")}`).then((r) => r[0]),
     sql(`SELECT sum(total_space) AS total, sum(total_space - free_space) AS used FROM ${S("disks")} WHERE NOT is_remote AND name = 'default'`).then((r) => r[0]),
     sqlSafe(`SELECT toStartOfMinute(event_time) AS t, countIf(type = 'QueryFinish') AS ok, countIf(type != 'QueryFinish') AS err
-      FROM ${S("query_log")} WHERE event_time > now() - INTERVAL 60 MINUTE AND type != 'QueryStart' AND NOT startsWith(initial_query_id, 'clickview-') GROUP BY t ORDER BY t`),
+      FROM ${S("query_log")} WHERE event_time > now() - INTERVAL 60 MINUTE AND type != 'QueryStart' AND NOT startsWith(initial_query_id, 'partwarden-') GROUP BY t ORDER BY t`),
     healthChecks(),
   ]);
   const h = healthOf(checks);
@@ -918,7 +907,7 @@ async function renderNodes(el) {
     const missing = topoNodes.filter((t) => !rows.some((r) => r.shard === t.shard_num && r.replica === t.replica_num));
     const na = `<span class="muted">–</span>`;
     renderTable($("#nodes-table"), [
-      { key: "node", label: "Node", html: (r) => `${r.local ? `<span title="clickview is connected to this node">★</span> ` : ""}<b>${esc(r.node)}</b><div class="sub mono">${esc(r.host)}:${esc(r.port)}</div>` },
+      { key: "node", label: "Node", html: (r) => `${r.local ? `<span title="partwarden is connected to this node">★</span> ` : ""}<b>${esc(r.node)}</b><div class="sub mono">${esc(r.host)}:${esc(r.port)}</div>` },
       { key: "shard", label: "Shard / replica", num: true, sort: (r) => (r.shard || 0) * 1000 + (r.replica || 0), html: (r) => (r.shard ? `${r.shard} / ${r.replica}` : na) },
       { key: "cpu", label: "CPU", num: true, html: (r) => (r.cpu === null ? na : bar(r.cpu, 70, 90)) + (r.cores ? `<div class="sub">${r.cores} cores · load ${Number(r.load).toFixed(2)}</div>` : "") },
       { key: "mem", label: "Memory", num: true, html: (r) => (r.memPct === null ? `<span class="nowrap">${fmtBytes(r.mem)}</span>` : bar(r.memPct, 75, 90) + `<div class="sub">${fmtBytes(r.mem)} of ${fmtBytes(r.memTotal)}</div>`) },
@@ -1495,7 +1484,7 @@ async function renderQueries(el) {
   const isSysRead = (q) => /^\s*SELECT\b[\s\S]*\bsystem\.\w+/i.test(q.query) && !/\bFROM\s+(?!system\.)\w+\.\w+/i.test(q.query.replace(/system\.\w+/g, ""));
 
   const matches = (q) => {
-    if (ui.hideSelf && isSysRead(q) && !q.query_id.startsWith("clickview-console-")) return false;
+    if (ui.hideSelf && isSysRead(q) && !q.query_id.startsWith("partwarden-console-")) return false;
     if (ui.kind && kindOf(q) !== ui.kind) return false;
     if (ui.user && userOf(q) !== ui.user) return false;
     if (!ui.filter) return true;
@@ -1530,8 +1519,8 @@ async function renderQueries(el) {
       <td class="tree-cell">${indent}${toggle}<span class="badge">${esc(kindOf(q))}</span>
         <span class="task-action" title="${esc(q.query)}">${esc(oneLine(q.query, 90))}</span>
         ${has ? `<span class="badge" title="sub-queries on shards">${kids.length}</span>` : ""}
-        ${q.parent_missing ? `<span class="badge warn" title="started by ${esc(q.initial_query_id)} on a node clickview cannot see">orphan</span>` : ""}
-        ${q.is_cancelled ? `<span class="badge warn">killing</span>` : ""}${q.query_id.startsWith("clickview-console-") ? `<span class="badge">console</span>` : ""}</td>
+        ${q.parent_missing ? `<span class="badge warn" title="started by ${esc(q.initial_query_id)} on a node partwarden cannot see">orphan</span>` : ""}
+        ${q.is_cancelled ? `<span class="badge warn">killing</span>` : ""}${q.query_id.startsWith("partwarden-console-") ? `<span class="badge">console</span>` : ""}</td>
       <td class="nowrap">${esc(q.node)}</td>
       <td class="nowrap small">${esc(userOf(q))}</td>
       <td class="num nowrap ${ageCls(q.elapsed)}">${fmtSec(q.elapsed)}</td>
@@ -1759,10 +1748,10 @@ async function renderQueryLog(el, query) {
     </div>
     <div id="ql-meta" class="muted small" style="margin-bottom:8px"></div>
     <div id="ql-results"></div>
-    <p class="muted small">From <code>system.query_log</code> on every node (initial queries only; clickview's own page queries are left out). Each node keeps its own log, for as long as its <code>query_log</code> TTL allows.</p>`;
+    <p class="muted small">From <code>system.query_log</code> on every node (initial queries only; partwarden's own page queries are left out). Each node keeps its own log, for as long as its <code>query_log</code> TTL allows.</p>`;
   const where = () => {
     const w = [`event_date >= toDate(now() - INTERVAL ${RANGES[ui.range]})`, `event_time > now() - INTERVAL ${RANGES[ui.range]}`, `type != 'QueryStart'`, `is_initial_query`,
-      `NOT startsWith(query_id, 'clickview-ui-')`, `NOT startsWith(query_id, 'clickview-poll-')`];
+      `NOT startsWith(query_id, 'partwarden-ui-')`, `NOT startsWith(query_id, 'partwarden-poll-')`];
     if (ui.status === "ok" || ui.view === "top" && ui.status === "ok") w.push(`type = 'QueryFinish'`);
     if (ui.status === "err" || ui.view === "errors") w.push(`type != 'QueryFinish'`);
     if (ui.text) w.push(`positionCaseInsensitive(query, ${lit(ui.text)}) > 0`);
@@ -1857,12 +1846,12 @@ const EXAMPLES = [
   ["EXPLAIN with indexes", "EXPLAIN indexes = 1\nSELECT count()\nFROM system.query_log\nWHERE event_date = today()"],
 ];
 
-function loadHistory() { try { return JSON.parse(localStorage.getItem("clickview.history") || "[]"); } catch (_) { return []; } }
-function saveHistory(h) { try { localStorage.setItem("clickview.history", JSON.stringify(h.slice(0, 40))); } catch (_) { /* ignore */ } }
+function loadHistory() { try { return JSON.parse(localStorage.getItem("partwarden.history") || "[]"); } catch (_) { return []; } }
+function saveHistory(h) { try { localStorage.setItem("partwarden.history", JSON.stringify(h.slice(0, 40))); } catch (_) { /* ignore */ } }
 
 // Console tabs: each tab keeps its own SQL (saved in localStorage) and its
 // last result (kept in memory for this page load).
-const TABS_KEY = "clickview.consoleTabs";
+const TABS_KEY = "partwarden.consoleTabs";
 const MAX_TABS = 20;
 const tabResults = new Map(); // tab id -> { status, ms, data, headers, view }
 let tabSeq = 0;
@@ -1882,7 +1871,7 @@ function saveTabs(t) { try { localStorage.setItem(TABS_KEY, JSON.stringify(t)); 
 
 // openInConsole opens the SQL in a new console tab.
 function openInConsole(text) {
-  sessionStorage.setItem("clickview.pendingSQL", text);
+  sessionStorage.setItem("partwarden.pendingSQL", text);
   $("#modal").hidden = true;
   if (state.page === "console") route(); else go("console");
 }
@@ -1910,9 +1899,9 @@ async function renderConsole(el) {
 
   const T = loadTabs();
   T.next = T.next || T.tabs.length + 1;
-  const pending = sessionStorage.getItem("clickview.pendingSQL");
+  const pending = sessionStorage.getItem("partwarden.pendingSQL");
   if (pending !== null) {
-    sessionStorage.removeItem("clickview.pendingSQL");
+    sessionStorage.removeItem("partwarden.pendingSQL");
     if (T.tabs.length >= MAX_TABS) T.tabs.shift();
     const t = newTab(T.next++, pending);
     T.tabs.push(t); T.active = t.id;
@@ -2020,7 +2009,7 @@ async function renderConsole(el) {
   const send = async (text) => {
     const id = T.active;
     if (!text) return;
-    const queryId = `clickview-console-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    const queryId = `partwarden-console-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     running = { id, queryId };
     $("#c-run").disabled = true; $("#c-kill").hidden = !canOperate();
     $("#c-meta").innerHTML = `<span class="muted">Running…</span>`;
@@ -2029,8 +2018,8 @@ async function renderConsole(el) {
     $("#c-run").disabled = false; $("#c-kill").hidden = true;
     if (!T.tabs.some((x) => x.id === id)) return; // tab closed meanwhile
     let summary = {};
-    try { summary = JSON.parse(r.headers.get("X-Clickview-Summary") || "{}"); } catch (_) { /* ignore */ }
-    tabResults.set(id, r.ok ? { status: r.status, ms: r.ms, data: r.data, server: r.headers.get("X-Clickview-Server"), summary, view: tabResults.get(id)?.view }
+    try { summary = JSON.parse(r.headers.get("X-Partwarden-Summary") || "{}"); } catch (_) { /* ignore */ }
+    tabResults.set(id, r.ok ? { status: r.status, ms: r.ms, data: r.data, server: r.headers.get("X-Partwarden-Server"), summary, view: tabResults.get(id)?.view }
       : { status: r.status, ms: r.ms, error: new ApiError(r.status, r.data).message });
     if (T.active === id) { $("#c-out")._sort = null; drawResult(); }
     const h = loadHistory().filter((x) => x !== text);
@@ -2101,7 +2090,7 @@ async function renderBackups(el) {
   };
   $("#bk-create").onclick = () => {
     const disk = disks.find((d) => /backup/i.test(d.name)) || disks[0];
-    const file = `clickview-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.zip`;
+    const file = `partwarden-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.zip`;
     sqlForm("New backup", `<p>Edit the statement: <code>TABLE db.t</code>, <code>DATABASE db</code> or <code>ALL EXCEPT DATABASE system</code>.
       Disks on this node: ${disks.map((d) => `<code>${esc(d.name)}</code>`).join(", ") || "none"}.</p>`,
       `BACKUP DATABASE my_db${onCluster()}\nTO Disk('${disk?.name || "backups"}', '${file}')\nASYNC`, "Start backup", load);
@@ -2135,7 +2124,7 @@ async function renderSettings(el) {
     <p class="muted small" id="st-note"></p>`;
   const notes = {
     server: "system.server_settings on the connected node: values from config.xml and its overrides. Changing them means editing the config; “live” ones are picked up without a restart.",
-    query: "system.settings for clickview's ClickHouse user: its settings profile plus server defaults. These apply to every query clickview sends (a query's SETTINGS clause overrides them).",
+    query: "system.settings for partwarden's ClickHouse user: its settings profile plus server defaults. These apply to every query partwarden sends (a query's SETTINGS clause overrides them).",
     merge_tree: "system.merge_tree_settings: defaults for every MergeTree table (<merge_tree> in config.xml). A table can override any of them in its CREATE TABLE … SETTINGS.",
   };
   let rows = [];
@@ -2548,10 +2537,10 @@ async function ttlTab(db, t) {
 //   FROM otel.otel_logs WHERE Timestamp >= now() - INTERVAL 1 HOUR AND (latency_ms > 200)
 //   ORDER BY Timestamp DESC LIMIT 100
 
-const rfKey = (db, t) => `clickview.rf.${state.cluster.name}.${db}.${t}`;
+const rfKey = (db, t) => `partwarden.rf.${state.cluster.name}.${db}.${t}`;
 const loadRF = (db, t) => { try { return JSON.parse(localStorage.getItem(rfKey(db, t)) || "[]"); } catch (_) { return []; } };
 const saveRF = (db, t, list) => localStorage.setItem(rfKey(db, t), JSON.stringify(list));
-const colsKey = (db, t) => `clickview.cols.${state.cluster.name}.${db}.${t}`;
+const colsKey = (db, t) => `partwarden.cols.${state.cluster.name}.${db}.${t}`;
 
 const RF_TYPES = { "": "as is", String: "String", Int64: "Int64", Float64: "Float64", DateTime: "DateTime", Bool: "Bool" };
 // castExpr wraps an expression so a failed conversion gives NULL, not an error.
@@ -2577,7 +2566,7 @@ async function renderExplore(el, query) {
   const tables = await sql(`SELECT database, name, engine FROM system.tables WHERE database NOT IN (${SYSTEM_DBS.map(lit).join(",")})
     AND (engine LIKE '%MergeTree%' OR engine IN ('Distributed', 'Memory', 'Log', 'TinyLog', 'StripeLog') OR engine LIKE '%View') ORDER BY database, name`);
   const names = tables.map((t) => `${t.database}.${t.name}`);
-  const initial = query.get("table") || localStorage.getItem(`clickview.explore.${state.cluster.name}`) || names.find((n) => /otel_logs$/.test(n)) || names[0] || "";
+  const initial = query.get("table") || localStorage.getItem(`partwarden.explore.${state.cluster.name}`) || names.find((n) => /otel_logs$/.test(n)) || names[0] || "";
   el.innerHTML = pageHead("Explore", `<span class="badge" title="Dynamic fields are saved with your preferences: nothing is changed in ClickHouse">dynamic fields: no table changes</span><button class="sm" id="ex-debug" title="Show the SQL this search sends to ClickHouse, without running it">Debug query</button>`) + `
     <div class="toolbar">
       <input type="text" id="ex-table" list="ex-list" value="${esc(initial)}" placeholder="database.table" style="min-width:260px">
@@ -2611,7 +2600,7 @@ async function renderExplore(el, query) {
 
 
   // ---- time field: any Date/DateTime column, or a dynamic field typed DateTime.
-  const timeKey = () => `clickview.time.${state.cluster.name}.${db}.${t}`;
+  const timeKey = () => `partwarden.time.${state.cluster.name}.${db}.${t}`;
   const timeChoices = () => [
     ...cols.filter((c) => isTime(c.type)).map((c) => ({ name: c.name, type: c.type, sk: c.sk })),
     ...rf.filter((f) => f.type === "DateTime").map((f) => ({ name: f.name, type: "DateTime (dynamic field)", dynamic: true })),
@@ -2654,7 +2643,7 @@ async function renderExplore(el, query) {
     const v = $("#ex-table").value.trim();
     [db, t] = v.split(/\.(.*)/s);
     if (!db || !t) return;
-    localStorage.setItem(`clickview.explore.${state.cluster.name}`, v);
+    localStorage.setItem(`partwarden.explore.${state.cluster.name}`, v);
     history.replaceState(null, "", `#/${encodeURIComponent(state.cluster.name)}/explore?table=${encodeURIComponent(v)}`);
     cols = await sql(`SELECT name, type, is_in_sorting_key AS sk, is_in_primary_key AS pk FROM system.columns WHERE database = ${lit(db)} AND table = ${lit(t)} ORDER BY position`);
     if (!cols.length) { $("#ex-results").innerHTML = `<div class="err-box">No table ${esc(v)} on the connected node.</div>`; return; }
@@ -2852,7 +2841,7 @@ GROUP BY b ORDER BY b`;
       if (span === "all") body += block(`Histogram${granulesOK() ? " exact fallback" : ""}, step 1: time span`, histSpanQuery(from));
       body += block(`Histogram${granulesOK() ? " exact fallback" : ""}${span === "all" ? ", step 2" : ""}: rows per bucket${all}`, histQuery(from, step, sample));
     }
-    body = `<p class="muted small">clickview sends these statements to ClickHouse as they are, with settings on the HTTP request: <code>default_format=JSON</code>, <code>readonly=2</code> and <code>skip_unavailable_shards=1</code>. Nothing here has been run.</p>` + body;
+    body = `<p class="muted small">partwarden sends these statements to ClickHouse as they are, with settings on the HTTP request: <code>default_format=JSON</code>, <code>readonly=2</code> and <code>skip_unavailable_shards=1</code>. Nothing here has been run.</p>` + body;
     modal({ title: `Debug query · ${db}.${t}`, body, wide: true, buttons: [
       { label: "Copy rows query", onClick: () => { navigator.clipboard?.writeText(q); toast("Query copied"); return false; } },
       { label: "Open in console", onClick: () => openInConsole(q) },

@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // Query is one row of system.processes, normalised.
@@ -86,8 +86,8 @@ func Source(remoteCluster, table string) string {
 	return fmt.Sprintf("clusterAllReplicas(%s, system.%s)", ch.Quote(remoteCluster), table)
 }
 
-// SQL is the statement used to list running queries. clickview's own
-// internal queries (query_id "clickview-ui-…", "clickview-poll-…") are left
+// SQL is the statement used to list running queries. partwarden's own
+// internal queries (query_id "partwarden-ui-…", "partwarden-poll-…") are left
 // out; the console's are kept so they can be watched and killed.
 func SQL(remoteCluster string) string {
 	return `SELECT displayName() AS node, query_id, initial_query_id, is_initial_query, user, initial_user,
@@ -95,7 +95,7 @@ func SQL(remoteCluster string) string {
   memory_usage, peak_memory_usage, length(thread_ids) AS threads, query_kind, current_database,
   substring(query, 1, 20000) AS query, client_name, http_user_agent, is_cancelled, Settings AS settings
 FROM ` + Source(remoteCluster, "processes") + `
-WHERE NOT (startsWith(initial_query_id, 'clickview-ui-') OR startsWith(initial_query_id, 'clickview-poll-'))`
+WHERE NOT (startsWith(initial_query_id, 'partwarden-ui-') OR startsWith(initial_query_id, 'partwarden-poll-'))`
 }
 
 // List fetches the running queries.

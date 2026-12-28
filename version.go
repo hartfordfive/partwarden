@@ -9,7 +9,7 @@ import (
 )
 
 // VERSION.txt at the repo root is the single source of the version number.
-// It is compiled into the binary, so `clickview version` works without the file.
+// It is compiled into the binary, so `partwarden version` works without the file.
 //
 //go:embed VERSION.txt
 var versionFile string
@@ -73,7 +73,7 @@ func buildInfo() BuildInfo {
 	return bi
 }
 
-// String is what `clickview version` prints.
+// String is what `partwarden version` prints.
 func (b BuildInfo) String() string {
-	return fmt.Sprintf("clickview %s\n  commit:  %s\n  built:   %s\n  go:      %s", b.Version, b.Commit, b.BuildDate, b.GoVersion)
+	return fmt.Sprintf("partwarden %s\n  commit:  %s\n  built:   %s\n  go:      %s", b.Version, b.Commit, b.BuildDate, b.GoVersion)
 }

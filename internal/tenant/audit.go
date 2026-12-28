@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/store"
+	"partwarden/internal/store"
 )
 
 // Event is one line of the audit log.

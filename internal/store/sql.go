@@ -17,8 +17,8 @@ import (
 
 // SQL keeps everything in two tables of a SQLite or PostgreSQL database:
 //
-//	clickview_records (collection, id, seq, doc, updated)  one row per record
-//	clickview_audit   (id, ts, doc)                         one row per event
+//	partwarden_records (collection, id, seq, doc, updated) one row per record
+//	partwarden_audit  (id, ts, doc)                         one row per event
 //
 // doc is the record or event as JSON text; ts is microseconds since 1970 (UTC).
 type SQL struct {
@@ -46,7 +46,7 @@ func OpenSQLite(path string) (*SQL, error) {
 	db.SetMaxOpenConns(1) // SQLite has one writer; one connection avoids "database is locked"
 	s := &SQL{db: db, kind: "sqlite"}
 	if err := s.migrate(`
-CREATE TABLE IF NOT EXISTS clickview_records (
+CREATE TABLE IF NOT EXISTS partwarden_records (
 	collection TEXT NOT NULL,
 	id         TEXT NOT NULL,
 	seq        INTEGER NOT NULL,
@@ -54,12 +54,12 @@ CREATE TABLE IF NOT EXISTS clickview_records (
 	updated    INTEGER NOT NULL,
 	PRIMARY KEY (collection, id)
 );
-CREATE TABLE IF NOT EXISTS clickview_audit (
+CREATE TABLE IF NOT EXISTS partwarden_audit (
 	id  INTEGER PRIMARY KEY AUTOINCREMENT,
 	ts  INTEGER NOT NULL,
 	doc TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS clickview_audit_ts ON clickview_audit (ts);`); err != nil {
+CREATE INDEX IF NOT EXISTS partwarden_audit_ts ON partwarden_audit (ts);`); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -68,7 +68,7 @@ CREATE INDEX IF NOT EXISTS clickview_audit_ts ON clickview_audit (ts);`); err !=
 }
 
 // OpenPostgres connects with a libpq URL or key=value DSN, e.g.
-// postgres://clickview:secret@db:5432/clickview?sslmode=require
+// postgres://partwarden:secret@db:5432/partwarden?sslmode=require
 func OpenPostgres(dsn string) (*SQL, error) {
 	if dsn == "" {
 		return nil, fmt.Errorf("storage: postgres needs a dsn")
@@ -81,7 +81,7 @@ func OpenPostgres(dsn string) (*SQL, error) {
 	db.SetConnMaxIdleTime(5 * time.Minute)
 	s := &SQL{db: db, kind: "postgres"}
 	if err := s.migrate(`
-CREATE TABLE IF NOT EXISTS clickview_records (
+CREATE TABLE IF NOT EXISTS partwarden_records (
 	collection TEXT NOT NULL,
 	id         TEXT NOT NULL,
 	seq        BIGINT NOT NULL,
@@ -89,12 +89,12 @@ CREATE TABLE IF NOT EXISTS clickview_records (
 	updated    BIGINT NOT NULL,
 	PRIMARY KEY (collection, id)
 );
-CREATE TABLE IF NOT EXISTS clickview_audit (
+CREATE TABLE IF NOT EXISTS partwarden_audit (
 	id  BIGSERIAL PRIMARY KEY,
 	ts  BIGINT NOT NULL,
 	doc TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS clickview_audit_ts ON clickview_audit (ts);`); err != nil {
+CREATE INDEX IF NOT EXISTS partwarden_audit_ts ON partwarden_audit (ts);`); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -141,7 +141,7 @@ func (s *SQL) Kind() string { return s.kind }
 func (s *SQL) Load(collection string) ([]json.RawMessage, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), opTimeout)
 	defer cancel()
-	rows, err := s.db.QueryContext(ctx, s.q(`SELECT doc FROM clickview_records WHERE collection = ? ORDER BY seq, id`), collection)
+	rows, err := s.db.QueryContext(ctx, s.q(`SELECT doc FROM partwarden_records WHERE collection = ? ORDER BY seq, id`), collection)
 	if err != nil {
 		return nil, fmt.Errorf("storage: load %s: %w", collection, err)
 	}
@@ -162,7 +162,7 @@ func (s *SQL) Put(collection, id string, doc json.RawMessage, _ func() ([]json.R
 	defer cancel()
 	now := time.Now()
 	// seq keeps the insertion order and does not change on update.
-	_, err := s.db.ExecContext(ctx, s.q(`INSERT INTO clickview_records (collection, id, seq, doc, updated) VALUES (?, ?, ?, ?, ?)
+	_, err := s.db.ExecContext(ctx, s.q(`INSERT INTO partwarden_records (collection, id, seq, doc, updated) VALUES (?, ?, ?, ?, ?)
 ON CONFLICT (collection, id) DO UPDATE SET doc = excluded.doc, updated = excluded.updated`),
 		collection, id, now.UnixNano(), string(doc), now.UnixMicro())
 	if err != nil {
@@ -174,7 +174,7 @@ ON CONFLICT (collection, id) DO UPDATE SET doc = excluded.doc, updated = exclude
 func (s *SQL) Delete(collection, id string, _ func() ([]json.RawMessage, error)) error {
 	ctx, cancel := context.WithTimeout(context.Background(), opTimeout)
 	defer cancel()
-	if _, err := s.db.ExecContext(ctx, s.q(`DELETE FROM clickview_records WHERE collection = ? AND id = ?`), collection, id); err != nil {
+	if _, err := s.db.ExecContext(ctx, s.q(`DELETE FROM partwarden_records WHERE collection = ? AND id = ?`), collection, id); err != nil {
 		return fmt.Errorf("storage: delete %s/%s: %w", collection, id, err)
 	}
 	return nil
@@ -183,7 +183,7 @@ func (s *SQL) Delete(collection, id string, _ func() ([]json.RawMessage, error))
 func (s *SQL) AppendEvent(t time.Time, doc json.RawMessage) error {
 	ctx, cancel := context.WithTimeout(context.Background(), opTimeout)
 	defer cancel()
-	_, err := s.db.ExecContext(ctx, s.q(`INSERT INTO clickview_audit (ts, doc) VALUES (?, ?)`), t.UnixMicro(), string(doc))
+	_, err := s.db.ExecContext(ctx, s.q(`INSERT INTO partwarden_audit (ts, doc) VALUES (?, ?)`), t.UnixMicro(), string(doc))
 	return err
 }
 
@@ -195,7 +195,7 @@ func (s *SQL) Events(from, to time.Time, fn func(json.RawMessage) bool) error {
 	if !to.IsZero() {
 		where, args = append(where, "ts <= ?"), append(args, to.UnixMicro())
 	}
-	q := `SELECT doc FROM clickview_audit`
+	q := `SELECT doc FROM partwarden_audit`
 	if len(where) > 0 {
 		q += " WHERE " + strings.Join(where, " AND ")
 	}
@@ -222,7 +222,7 @@ func (s *SQL) Events(from, to time.Time, fn func(json.RawMessage) bool) error {
 func (s *SQL) PruneEvents(before time.Time) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	_, err := s.db.ExecContext(ctx, s.q(`DELETE FROM clickview_audit WHERE ts < ?`), before.UnixMicro())
+	_, err := s.db.ExecContext(ctx, s.q(`DELETE FROM partwarden_audit WHERE ts < ?`), before.UnixMicro())
 	return err
 }
 

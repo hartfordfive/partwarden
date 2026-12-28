@@ -7,10 +7,10 @@ COPY . .
 ARG COMMIT=unknown
 ARG BUILD_DATE=unknown
 RUN CGO_ENABLED=0 go build -buildvcs=false \
-    -ldflags "-s -w -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" -o /clickview .
+    -ldflags "-s -w -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" -o /partwarden .
 
 FROM gcr.io/distroless/static:nonroot
-COPY --from=build /clickview /clickview
+COPY --from=build /partwarden /partwarden
 EXPOSE 8080
-ENTRYPOINT ["/clickview"]
-CMD ["run", "-c", "/etc/clickview/config.yaml"]
+ENTRYPOINT ["/partwarden"]
+CMD ["run", "-c", "/etc/partwarden/config.yaml"]

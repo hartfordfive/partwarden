@@ -1,5 +1,5 @@
 # Shared by the 3 Alertmanager peers (am1, am2, am3). A lab setup: alerts
-# from clickview are grouped and shown in the UI (http://localhost:19093),
+# from partwarden are grouped and shown in the UI (http://localhost:19093),
 # but not sent anywhere. Add a real receiver (Slack, email, webhook) to route them.
 route:
   receiver: lab-null

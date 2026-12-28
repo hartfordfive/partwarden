@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"clickview/internal/tenant"
+	"partwarden/internal/tenant"
 )
 
 const users = `auth:

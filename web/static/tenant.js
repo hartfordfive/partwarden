@@ -1,4 +1,4 @@
-// clickview tenant pages: Fleet, Dashboards, Alerts, Reports, Audit log, and
+// partwarden tenant pages: Fleet, Dashboards, Alerts, Reports, Audit log, and
 // the saved views of Explore. Loaded before app.js and uses its helpers
 // (sql, raw, modal, renderTable…) at call time. All of them are free.
 "use strict";
@@ -32,7 +32,7 @@ const clusterOptions = (sel) => state.config.clusters.map((c) => `<option ${c.na
 const channelChip = (name, type) => `<span class="ch-chip" data-ch="${esc(name)}">${esc(name)}<span class="badge ${type ? "" : "warn"}">${esc(type || "not in config")}</span><button type="button" class="ch-x" title="Remove ${esc(name)}" aria-label="Remove ${esc(name)}">×</button></span>`;
 const channelPicker = (channels, picked = []) => {
   if (!channels.length) return `<div class="ch-picker"><select disabled><option>No channels configured</option></select>
-    <span class="muted small">Add Slack, email, PagerDuty, Alertmanager or webhook channels under <code>tenant.channels</code> in the config, then restart clickview.</span></div>`;
+    <span class="muted small">Add Slack, email, PagerDuty, Alertmanager or webhook channels under <code>tenant.channels</code> in the config, then restart partwarden.</span></div>`;
   const typeOf = Object.fromEntries(channels.map((c) => [c.name, c.type]));
   return `<div class="ch-picker"><span class="ch-chips">${picked.map((n) => channelChip(n, typeOf[n])).join("")}</span>
     <select class="ch-add" aria-label="Add a channel"><option value="">+ Add a channel…</option>${channels.map((c) =>
@@ -59,7 +59,7 @@ document.addEventListener("click", (e) => {
 // ---------------------------------------------------------------- fleet
 
 async function renderFleet(el) {
-  el.innerHTML = pageHead("Fleet", refreshControl("fleet"), "every cluster in this clickview, side by side") + `<div class="kpi-row" id="fl-cards"></div><div id="fl-table"></div>
+  el.innerHTML = pageHead("Fleet", refreshControl("fleet"), "every cluster in this partwarden, side by side") + `<div class="kpi-row" id="fl-cards"></div><div id="fl-table"></div>
     <p class="muted small">Each cluster is read through its remote_servers cluster (all nodes). Thresholds: disk over 85 %, more than 300 parts in a partition, a replica read-only or more than 5 minutes behind.</p>`;
   const load = async () => {
     const d = await tenantApi("GET", "/api/fleet");
@@ -112,7 +112,7 @@ function currentSearch() {
   return {
     table, db, t, columns, dynamic_fields: loadRF(db, t),
     where: $("#ex-where").value.trim(), range: $("#ex-range").value,
-    time_field: localStorage.getItem(`clickview.time.${state.cluster.name}.${db}.${t}`) ?? ($("#ex-time").value || ""),
+    time_field: localStorage.getItem(`partwarden.time.${state.cluster.name}.${db}.${t}`) ?? ($("#ex-time").value || ""),
   };
 }
 
@@ -121,7 +121,7 @@ function openView(v) {
   const [db, t] = v.table.split(/\.(.*)/s);
   saveRF(db, t, v.dynamic_fields || []);
   if (v.columns?.length) localStorage.setItem(colsKey(db, t), JSON.stringify(v.columns));
-  localStorage.setItem(`clickview.time.${state.cluster.name}.${db}.${t}`, v.time_field || "");
+  localStorage.setItem(`partwarden.time.${state.cluster.name}.${db}.${t}`, v.time_field || "");
   prefs.set(`explore.where:${state.cluster.name}.${db}.${t}`, v.where || "");
   exploreUI.where = v.where || "";
   if (v.range) exploreUI.range = v.range;

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"clickview/internal/config"
+	"partwarden/internal/config"
 )
 
 // AlertRule runs a read-only query on a schedule and compares the first
@@ -267,7 +267,7 @@ func (p *Tenant) alertMessage(kind string, r AlertRule, st AlertState) Message {
 	}
 	return Message{
 		Kind: kind, Title: fmt.Sprintf("[%s] %s on %s", label, r.Name, r.Cluster), Text: text, Link: link,
-		DedupKey: "clickview-" + r.ID, Since: st.Since, Every: time.Duration(r.EverySec) * time.Second,
+		DedupKey: "partwarden-" + r.ID, Since: st.Since, Every: time.Duration(r.EverySec) * time.Second,
 		Fields: map[string]any{"rule_id": r.ID, "rule": r.Name, "cluster": r.Cluster, "state": st.State, "value": st.Value, "threshold": r.Threshold, "op": r.Op},
 	}
 }

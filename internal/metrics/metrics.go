@@ -1,5 +1,5 @@
 // Package metrics exposes Prometheus metrics about the ClickHouse clusters
-// in the config and about clickview itself.
+// in the config and about partwarden itself.
 //
 // Cluster metrics come from a background poller: every metrics.interval each
 // cluster is queried once and the results are kept as a snapshot. A scrape of
@@ -8,7 +8,7 @@
 //
 // ClickHouse already serves system.metrics, system.events and
 // system.asynchronous_metrics on its own Prometheus endpoint (<prometheus>
-// in config.xml, port 9363). clickview only adds what needs a query to work
+// in config.xml, port 9363). partwarden only adds what needs a query to work
 // out: the age of the oldest query, mutations stuck for an hour, the worst
 // parts-per-partition, failing replication entries and unreachable nodes.
 package metrics
@@ -24,25 +24,25 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/queries"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/queries"
+	"partwarden/internal/topology"
 )
 
-const ns = "clickview"
+const ns = "partwarden"
 
 // Self metrics, updated live.
 var (
 	CHRequestDuration = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 		Namespace: ns, Name: "clickhouse_request_duration_seconds",
-		Help:    "Latency of HTTP calls from clickview to ClickHouse (code=0 means connection error).",
+		Help:    "Latency of HTTP calls from partwarden to ClickHouse (code=0 means connection error).",
 		Buckets: []float64{.005, .01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10, 30, 120},
 	}, []string{"cluster", "kind", "code"})
 
 	HTTPRequests = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: ns, Name: "http_requests_total",
-		Help: "Requests served by the clickview web server.",
+		Help: "Requests served by the partwarden web server.",
 	}, []string{"route", "code"})
 
 	Kills = prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -76,7 +76,7 @@ func d(name, help string, labels ...string) *prometheus.Desc {
 }
 
 var (
-	descPollUp      = d("poll_up", "1 if the cluster answered clickview's last poll.")
+	descPollUp      = d("poll_up", "1 if the cluster answered partwarden's last poll.")
 	descNodes       = d("nodes", "Nodes in the remote cluster (system.clusters).")
 	descNodesDown   = d("nodes_unreachable", "Nodes listed in system.clusters that did not answer clusterAllReplicas().")
 	descQRunning    = d("queries_running", "Running queries per node (system.processes, initial and sub-queries).", "node")

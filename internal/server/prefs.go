@@ -20,7 +20,7 @@ func (s *Server) handlePrefs(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"user": u, "saved": saved, "values": s.tenant.PrefsOf(u), "storage": s.tenant.Store.Kind()})
 }
 
-// handlePrefsSave takes {"set": {"clickview.key": "value" | null}, "replace": false}.
+// handlePrefsSave takes {"set": {"partwarden.key": "value" | null}, "replace": false}.
 // null deletes the key; replace drops every key not listed.
 func (s *Server) handlePrefsSave(w http.ResponseWriter, r *http.Request) {
 	var in struct {

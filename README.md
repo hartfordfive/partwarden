@@ -1,4 +1,4 @@
-# clickview
+# partwarden
 
 **A small web tool for observing and managing ClickHouse clusters.** It shows
 the whole cluster at a glance (health checks, topology, nodes, tables, parts,
@@ -24,7 +24,7 @@ make demo                     # then open http://127.0.0.1:8090
 
 # 2. Use it for real
 cp config.example.yaml config.yaml   # edit: list your clusters
-make build && ./bin/clickview run -c config.yaml
+make build && ./bin/partwarden run -c config.yaml
 ```
 
 The minimum config looks like this:
@@ -41,19 +41,19 @@ clusters:
 
 ```
 ┌─────────┐  GET /, /static/*      ┌──────────────────────────────┐   HTTP 8123/8443     ┌─────────────┐
-│ browser │ ─────────────────────▶ │ clickview                      │ ───────────────────▶ │ ClickHouse  │
+│ browser │ ─────────────────────▶ │ partwarden                   │ ───────────────────▶ │ ClickHouse  │
 │         │  POST /api/…/query     │  • role check (sqlguard)     │  one statement,      │ node (any)  │
 │ app.js  │ ◀───────────────────── │  • readonly=2 on reads       │  JSON, query_id      │      │      │
-└─────────┘  JSON / text           │  • query tree, kill          │  clickview-…           │      │ clusterAllReplicas()
+└─────────┘  JSON / text           │  • query tree, kill          │  partwarden-…        │      │ clusterAllReplicas()
                                    │  • background poller ──────┐ │                      │      ▼      │
  Prometheus ── GET /metrics ─────▶ │    (cached snapshot)       │ │                      │ every node  │
                                    └────────────────────────────┴─┘                      └─────────────┘
 ```
 
-The browser never talks to ClickHouse directly. Everything goes through clickview, which:
+The browser never talks to ClickHouse directly. Everything goes through partwarden, which:
 
 1. **serves the UI** (`index.html`, `app.js`, `style.css`), embedded in the binary with `go:embed`. Plain JavaScript, no framework, no build step.
-2. **runs SQL** at `POST /api/clusters/{cluster}/query`. Every page is built from ordinary system tables (`system.parts`, `system.replicas`, `system.processes`…). Before sending, clickview classifies the statement (read / operator / write) and checks the user's role. Reads are always sent with `readonly=2`, so ClickHouse itself refuses them if they would change anything. Credentials stay on the server.
+2. **runs SQL** at `POST /api/clusters/{cluster}/query`. Every page is built from ordinary system tables (`system.parts`, `system.replicas`, `system.processes`…). Before sending, partwarden classifies the statement (read / operator / write) and checks the user's role. Reads are always sent with `readonly=2`, so ClickHouse itself refuses them if they would change anything. Credentials stay on the server.
 3. **reads every node at once** with `clusterAllReplicas('<remote_cluster>', system.X)`. `displayName()` in each row says which node it came from. The remote cluster is detected automatically (see [SETUP.md](SETUP.md)).
 4. **builds the query tree** at `GET /api/clusters/{cluster}/queries`: `system.processes` from every node, each sub-query linked to its `initial_query_id`.
 5. **polls each cluster in the background** for `/metrics`. Prometheus scrapes read a cached snapshot, so scraping never adds load on ClickHouse.
@@ -77,13 +77,13 @@ shard 2 by `ch-4`. Killing the parent stops the sub-queries with it.
 ### Example: what happens when you click Kill
 
 ```
-Browser                         clickview                                   ClickHouse
+Browser                         partwarden                                  ClickHouse
   │ POST /api/clusters/prod/queries/kill {"query_id":"A"}
   │ ───────────────────────────▶ │ operator/admin and not read_only?  → 403 if not
   │                              │ KILL QUERY WHERE query_id = 'A' ASYNC ───▶ │ connected node
   │                              │   no row back? (running on another node)   │
   │                              │ KILL QUERY ON CLUSTER 'prod' WHERE … ────▶ │ every node (via Keeper)
-  │                              │ clickview_kills_total{result=…}++            │
+  │                              │ partwarden_kills_total{result=…}++         │
   │ ◀─────────────────────────── │ audit log line                             │
   │ toast "Kill sent (waiting)", tree reloads
 ```
@@ -112,7 +112,7 @@ Browser                         clickview                                   Clic
 | **Fleet** | Every configured cluster side by side: version, nodes, disk, queries, parts, replication, failed queries | each cluster's `system.*` tables |
 | **Dashboards, Alerts, Reports, Audit log** | Tenant features, free like everything else: shared Explore views and SQL dashboards, threshold alerts to Slack / email / PagerDuty / Alertmanager / webhooks, scheduled CSV reports, and a searchable audit log. See [docs/TENANT.md](docs/TENANT.md) | your SQL, the `storage:` backend |
 
-**Settings** (top right) shows what clickview remembers for you, saved on the server in the `storage:` backend
+**Settings** (top right) shows what partwarden remembers for you, saved on the server in the `storage:` backend
 (files, SQLite or PostgreSQL) so it follows you to any browser: filters, checkboxes,
 time ranges, row limits and refresh intervals of every page, SQL console tabs and history, Explore dynamic fields
 and columns. **Export** saves them to a JSON file and **Import** restores it (merge or replace; every entry is
@@ -120,9 +120,9 @@ validated and unknown ones are skipped). No credentials are ever stored or expor
 the server config, and secrets found in saved SQL (`IDENTIFIED BY '…'`, `s3(…, 'key', 'secret')`, `password = '…'`)
 are replaced by `'***'` in the export.
 
-The **Who am I** button shows the clickview login and role, the ClickHouse
+The **Who am I** button shows the partwarden login and role, the ClickHouse
 account, its grants (`SHOW GRANTS FINAL`), quota usage and a ✓/✗ table of what
-that account allows in clickview.
+that account allows in partwarden.
 
 ### TTL page
 
@@ -170,7 +170,7 @@ listen: "127.0.0.1:8080"
 clusters:
   - name: prod
     urls: [https://ch1:8443, https://ch2:8443]   # failover on connection errors
-    username: clickview
+    username: partwarden
     password: ${CH_PROD_PASSWORD}                # or password_file:
     remote_cluster: prod                         # default: detected; "-" = this node only
     read_only: false                             # true: only reads, whatever the role
@@ -207,37 +207,37 @@ Comments and string contents are ignored when classifying, so
 
 ClickHouse already exports `system.metrics`, `system.events` and
 `system.asynchronous_metrics` itself (`<prometheus>` in `config.xml`, port
-9363). clickview does not repeat them; it adds what needs a query across the
+9363). partwarden does not repeat them; it adds what needs a query across the
 cluster:
 
 | Metric | Labels | Meaning |
 |---|---|---|
-| `clickview_poll_up` | cluster | 1 if the cluster answered the last poll |
-| `clickview_nodes`, `clickview_nodes_unreachable` | cluster | nodes in `system.clusters` / not answering `clusterAllReplicas()` |
-| `clickview_queries_running` | cluster, node | running queries (incl. sub-queries) |
-| `clickview_queries_max_elapsed_seconds` | cluster, kind | age of the oldest running query per kind |
-| `clickview_queries_long_running` | cluster, kind | queries older than `long_query_threshold` |
-| `clickview_queries_memory_bytes` | cluster, node | memory used by running queries |
-| `clickview_merges_running`, `clickview_merges_max_elapsed_seconds` | cluster, node | merges and the longest one |
-| `clickview_mutations_unfinished`, `_stuck`, `_failing` | cluster | mutations not done / older than `stuck_mutation_after` / with a fail reason |
-| `clickview_parts_max_per_partition` | cluster, node | worst partition, to compare with… |
-| `clickview_parts_to_delay_insert` | cluster | …the MergeTree setting where inserts slow down |
-| `clickview_replication_queue_failing`, `_max_age_seconds` | cluster, node | queue entries with an exception / oldest entry |
-| `clickview_kills_total` | cluster, target, result | kills sent from the UI |
-| `clickview_clickhouse_request_duration_seconds` | cluster, kind, code | latency of clickview → ClickHouse calls |
-| `clickview_http_requests_total` | route, code | requests served |
+| `partwarden_poll_up` | cluster | 1 if the cluster answered the last poll |
+| `partwarden_nodes`, `partwarden_nodes_unreachable` | cluster | nodes in `system.clusters` / not answering `clusterAllReplicas()` |
+| `partwarden_queries_running` | cluster, node | running queries (incl. sub-queries) |
+| `partwarden_queries_max_elapsed_seconds` | cluster, kind | age of the oldest running query per kind |
+| `partwarden_queries_long_running` | cluster, kind | queries older than `long_query_threshold` |
+| `partwarden_queries_memory_bytes` | cluster, node | memory used by running queries |
+| `partwarden_merges_running`, `partwarden_merges_max_elapsed_seconds` | cluster, node | merges and the longest one |
+| `partwarden_mutations_unfinished`, `_stuck`, `_failing` | cluster | mutations not done / older than `stuck_mutation_after` / with a fail reason |
+| `partwarden_parts_max_per_partition` | cluster, node | worst partition, to compare with… |
+| `partwarden_parts_to_delay_insert` | cluster | …the MergeTree setting where inserts slow down |
+| `partwarden_replication_queue_failing`, `_max_age_seconds` | cluster, node | queue entries with an exception / oldest entry |
+| `partwarden_kills_total` | cluster, target, result | kills sent from the UI |
+| `partwarden_clickhouse_request_duration_seconds` | cluster, kind, code | latency of partwarden → ClickHouse calls |
+| `partwarden_http_requests_total` | route, code | requests served |
 
 Example alerts:
 
 ```yaml
 - alert: ClickHouseTooManyParts
-  expr: clickview_parts_max_per_partition > 0.5 * on(cluster) group_left clickview_parts_to_delay_insert
+  expr: partwarden_parts_max_per_partition > 0.5 * on(cluster) group_left partwarden_parts_to_delay_insert
   for: 10m
 - alert: ClickHouseMutationFailing
-  expr: clickview_mutations_failing > 0
+  expr: partwarden_mutations_failing > 0
   for: 15m
 - alert: ClickHouseNodeUnreachable
-  expr: clickview_nodes_unreachable > 0
+  expr: partwarden_nodes_unreachable > 0
   for: 2m
 ```
 
@@ -269,11 +269,11 @@ scripts/demo-cluster.sh start   4 servers on 127.0.0.1, data in ./.demo
                                 │ ch-demo-2  :18122     │ │ ch-demo-4  :18124     │
                                 └───────────────────────┘ └───────────────────────┘
                                 ★ also runs ClickHouse Keeper (:19181)
-scripts/populate.sh             database clickview_demo: events (Distributed → ReplicatedMergeTree),
+scripts/populate.sh             database partwarden_demo: events (Distributed → ReplicatedMergeTree),
                                 http_logs, users (ReplacingMergeTree), a materialized view, …
 scripts/load.sh                 slow distributed SELECTs ("analyst"), INSERTs ("etl"),
                                 a few errors and one mutation that fails on purpose
-clickview                         http://127.0.0.1:8090 (config.demo.yaml)
+partwarden                        http://127.0.0.1:8090 (config.demo.yaml)
 ```
 
 ### OpenTelemetry logs test data
@@ -321,18 +321,18 @@ scripts/                     demo cluster, test data, load generator, screenshot
 ## Command line
 
 ```
-clickview run -c config.yaml [-listen :8080] [-debug]
-clickview version
-clickview help
+partwarden run -c config.yaml [-listen :8080] [-debug]
+partwarden version
+partwarden help
 ```
 
 ## Building
 
 ```bash
-make build      # bin/clickview
+make build      # bin/partwarden
 make test       # go vet, go test, node --check app.js
-make release    # dist/clickview-<version>-<os>-<arch>.tgz for 6 platforms + SHA256SUMS
-make docker     # clickview:<version>, distroless, runs: clickview run -c /etc/clickview/config.yaml
+make release    # dist/partwarden-<version>-<os>-<arch>.tgz for 6 platforms + SHA256SUMS
+make docker     # partwarden:<version>, distroless, runs: partwarden run -c /etc/partwarden/config.yaml
 ```
 
 The version comes from `VERSION.txt`; the commit and build date are added by the Makefile.
@@ -341,7 +341,7 @@ The version comes from `VERSION.txt`; the commit and build date are added by the
 
 * Listens on `127.0.0.1` by default and refuses other addresses without `auth:` (or `insecure_allow_no_auth`).
 * Logins: HTTP basic auth, passwords ≥ 12 characters, constant-time compare, 10 failures per IP per 5 minutes.
-* Every change needs the `X-Clickview-Request` header and a same-origin request (CSRF), and the `Host` header is checked (DNS rebinding).
+* Every change needs the `X-Partwarden-Request` header and a same-origin request (CSRF), and the `Host` header is checked (DNS rebinding).
 * Strict CSP, no inline scripts, `X-Frame-Options: DENY`, `no-store` on the API.
 * Reads run with `readonly=2`; one statement per request; console results capped (`console.max_rows`, `max_execution_time`).
 * ClickHouse credentials stay on the server and go in headers, never URLs. Audit log of every non-read statement.

@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/config"
+	"partwarden/internal/config"
 )
 
 // Message is what alerts and reports send. Each channel type renders it
@@ -29,7 +29,7 @@ type Message struct {
 	Kind     string
 	Title    string // one line: "[FIRING] Replication lag on prod"
 	Text     string // a few lines of plain text
-	Link     string // back to clickview, when tenant.public_url is set
+	Link     string // back to partwarden, when tenant.public_url is set
 	DedupKey string // PagerDuty: same key for firing and resolved
 	// Since is when the alert started firing, Every how often its rule runs
 	// (Alertmanager: startsAt, and how long the alert stays valid).
@@ -127,7 +127,7 @@ func slackText(m Message) string {
 		fmt.Fprintf(&b, "\n%d rows. First lines:\n```%s```", a.Rows, preview)
 	}
 	if m.Link != "" {
-		fmt.Fprintf(&b, "\n<%s|Open in clickview>", m.Link)
+		fmt.Fprintf(&b, "\n<%s|Open in partwarden>", m.Link)
 	}
 	return b.String()
 }
@@ -139,7 +139,7 @@ func (n *Notifier) postJSON(ctx context.Context, url string, v any) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "clickview")
+	req.Header.Set("User-Agent", "partwarden")
 	resp, err := n.http.Do(req)
 	if err != nil {
 		return err
@@ -165,8 +165,8 @@ func (n *Notifier) pagerDuty(ctx context.Context, ch *config.Channel, m Message)
 	}
 	return n.postJSON(ctx, pagerDutyURL, map[string]any{
 		"routing_key": ch.RoutingKey, "event_action": action, "dedup_key": m.DedupKey,
-		"payload": map[string]any{"summary": m.Title, "source": "clickview", "severity": "error", "custom_details": m.Fields},
-		"links":   []map[string]string{{"href": m.Link, "text": "clickview"}},
+		"payload": map[string]any{"summary": m.Title, "source": "partwarden", "severity": "error", "custom_details": m.Fields},
+		"links":   []map[string]string{{"href": m.Link, "text": "partwarden"}},
 	})
 }
 
@@ -183,12 +183,12 @@ func (n *Notifier) alertmanager(ctx context.Context, ch *config.Channel, m Messa
 	case "alert.resolved":
 		ends = now
 	case "alert.error":
-		return nil // a query error is not an alert; it shows in clickview
+		return nil // a query error is not an alert; it shows in partwarden
 	default:
 		return fmt.Errorf("Alertmanager channels take alerts only, not reports")
 	}
 	labels := map[string]string{"alertname": str(m.Fields["rule"]), "cluster": str(m.Fields["cluster"]),
-		"rule_id": str(m.Fields["rule_id"]), "source": "clickview", "severity": "warning"}
+		"rule_id": str(m.Fields["rule_id"]), "source": "partwarden", "severity": "warning"}
 	for k, v := range ch.Labels {
 		labels[k] = v
 	}
@@ -281,12 +281,12 @@ func (n *Notifier) OfType(names []string, typ string) []string {
 // buildMail makes a plain-text email, with the attachment as a second part.
 func buildMail(from string, to []string, m Message) []byte {
 	var b bytes.Buffer
-	boundary := "clickview-" + strconv.FormatInt(time.Now().UnixNano(), 36)
+	boundary := "partwarden-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	fmt.Fprintf(&b, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMIME-Version: 1.0\r\n",
 		from, strings.Join(to, ", "), mime.QEncoding.Encode("utf-8", m.Title), time.Now().Format(time.RFC1123Z))
 	body := m.Text
 	if m.Link != "" {
-		body += "\r\n\r\nOpen in clickview: " + m.Link
+		body += "\r\n\r\nOpen in partwarden: " + m.Link
 	}
 	if m.Attachment == nil {
 		fmt.Fprintf(&b, "Content-Type: text/plain; charset=utf-8\r\n\r\n%s\r\n", body)

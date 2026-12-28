@@ -154,7 +154,7 @@ func TestStorage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Storage.Type != StorageFile || c.Storage.Dir != "./clickview-data" || c.Tenant.DataDir != c.Storage.Dir {
+	if c.Storage.Type != StorageFile || c.Storage.Dir != "./partwarden-data" || c.Tenant.DataDir != c.Storage.Dir {
 		t.Fatalf("default: %+v", c.Storage)
 	}
 	c, _ = Parse([]byte("tenant:\n  data_dir: /var/lib/cv\n" + base))
@@ -162,7 +162,7 @@ func TestStorage(t *testing.T) {
 		t.Fatalf("tenant.data_dir is the old name of storage.dir: %+v", c.Storage)
 	}
 	c, _ = Parse([]byte("storage:\n  type: sqlite\n  dir: /data\n" + base))
-	if c.Storage.Path != "/data/clickview.db" {
+	if c.Storage.Path != "/data/partwarden.db" {
 		t.Fatalf("sqlite path: %+v", c.Storage)
 	}
 	dsn := filepath.Join(t.TempDir(), "dsn")
@@ -220,5 +220,24 @@ func TestTeamIsTheOldNameOfTenant(t *testing.T) {
 	}
 	if _, err := Parse([]byte("team:\n  public_url: a\ntenant:\n  public_url: b\n" + base)); err == nil || !strings.Contains(err.Error(), "keep tenant:") {
 		t.Fatalf("want an error when both are set, got %v", err)
+	}
+}
+
+func TestDefaultDataDir(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if got := defaultDataDir(); got != "./partwarden-data" {
+		t.Fatalf("new install: %s", got)
+	}
+	if err := os.Mkdir("clickview-data", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultDataDir(); got != "./clickview-data" {
+		t.Fatalf("data saved under the former name: %s", got)
+	}
+	if err := os.Mkdir("partwarden-data", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultDataDir(); got != "./partwarden-data" {
+		t.Fatalf("both exist: %s", got)
 	}
 }

@@ -1,4 +1,4 @@
-// Package topology works out which <remote_servers> cluster clickview uses to
+// Package topology works out which <remote_servers> cluster partwarden uses to
 // reach every node (clusterAllReplicas) and lists that cluster's nodes.
 package topology
 
@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // Node is one replica of the remote cluster, from system.clusters.
@@ -50,7 +50,7 @@ type cached struct {
 	info Info
 }
 
-// Resolver caches the answer per clickview cluster for a minute.
+// Resolver caches the answer per partwarden cluster for a minute.
 type Resolver struct {
 	mu    sync.Mutex
 	cache map[string]cached

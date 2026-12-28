@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/ch"
+	"partwarden/internal/ch"
 )
 
 // FleetRow is one cluster on the Fleet page.

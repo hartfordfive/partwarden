@@ -1,5 +1,5 @@
 // Package config loads the YAML configuration that lists the ClickHouse
-// clusters clickview is allowed to talk to.
+// clusters partwarden is allowed to talk to.
 package config
 
 import (
@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/url"
@@ -19,7 +20,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// DefaultListen keeps clickview on the local machine unless the config says otherwise.
+// DefaultListen keeps partwarden on the local machine unless the config says otherwise.
 const DefaultListen = "127.0.0.1:8080"
 
 // Config is the top-level YAML document.
@@ -31,7 +32,7 @@ type Config struct {
 	Auth *BasicAuth `yaml:"auth,omitempty"`
 	// Server holds HTTP hardening options (TLS, allowed host names, limits).
 	Server ServerConfig `yaml:"server"`
-	// InsecureAllowNoAuth lets clickview listen beyond localhost without auth,
+	// InsecureAllowNoAuth lets partwarden listen beyond localhost without auth,
 	// e.g. behind an SSO proxy that already authenticates users.
 	InsecureAllowNoAuth bool `yaml:"insecure_allow_no_auth,omitempty"`
 	// Queries holds defaults for the top-like running queries view.
@@ -51,7 +52,7 @@ type Config struct {
 	// LegacyTeam is team:, the old name of the tenant: block. It is still
 	// read and moved into Tenant; setting both is an error.
 	LegacyTeam *TenantConfig `yaml:"team,omitempty"`
-	// Storage says where clickview keeps what it saves: alerts, views,
+	// Storage says where partwarden keeps what it saves: alerts, views,
 	// dashboards, reports, each user's preferences and the audit log.
 	Storage StorageConfig `yaml:"storage"`
 }
@@ -68,12 +69,12 @@ type StorageConfig struct {
 	// Type is file (default), sqlite or postgres.
 	Type string `yaml:"type,omitempty"`
 	// Dir is the directory of the file backend, and where the SQLite file
-	// goes when path is not set. Default ./clickview-data.
+	// goes when path is not set. Default ./partwarden-data.
 	Dir string `yaml:"dir,omitempty"`
-	// Path is the SQLite database file. Default <dir>/clickview.db.
+	// Path is the SQLite database file. Default <dir>/partwarden.db.
 	Path string `yaml:"path,omitempty"`
 	// DSN is the PostgreSQL connection string, e.g.
-	// postgres://clickview:secret@db:5432/clickview?sslmode=require
+	// postgres://partwarden:secret@db:5432/partwarden?sslmode=require
 	DSN string `yaml:"dsn,omitempty"`
 	// DSNFile reads the DSN from a file instead (it holds a password).
 	DSNFile string `yaml:"dsn_file,omitempty"`
@@ -84,8 +85,8 @@ type TenantConfig struct {
 	// DataDir is the old name of storage.dir, still read when storage.dir
 	// is not set. After loading it always equals storage.dir.
 	DataDir string `yaml:"data_dir,omitempty"`
-	// PublicURL is how people reach this clickview, for links in alerts and
-	// reports (e.g. https://clickview.example.com). Optional.
+	// PublicURL is how people reach this partwarden, for links in alerts and
+	// reports (e.g. https://partwarden.example.com). Optional.
 	PublicURL string `yaml:"public_url,omitempty"`
 	// Audit controls the audit log kept on disk.
 	Audit AuditConfig `yaml:"audit"`
@@ -287,7 +288,7 @@ type MetricsConfig struct {
 	// Interval between background polls of every cluster.
 	Interval Duration `yaml:"interval"`
 	// LongQueryThreshold: queries running longer than this are counted in
-	// clickview_queries_long_running.
+	// partwarden_queries_long_running.
 	LongQueryThreshold Duration `yaml:"long_query_threshold"`
 	// StuckMutationAfter: an unfinished mutation older than this counts as stuck.
 	StuckMutationAfter Duration `yaml:"stuck_mutation_after"`
@@ -301,7 +302,7 @@ type Cluster struct {
 	Name        string `yaml:"name"`
 	Description string `yaml:"description,omitempty"`
 	// URLs of the HTTP interface (port 8123, or 8443 with TLS) of one or
-	// more nodes. clickview talks to one at a time and fails over on errors.
+	// more nodes. partwarden talks to one at a time and fails over on errors.
 	URLs     []string `yaml:"urls"`
 	Username string   `yaml:"username,omitempty"`
 	Password string   `yaml:"password,omitempty"`
@@ -309,7 +310,7 @@ type Cluster struct {
 	PasswordFile string `yaml:"password_file,omitempty"`
 	// RemoteCluster is the cluster name from <remote_servers> used to reach
 	// every node with clusterAllReplicas(). Empty: detected automatically
-	// (the largest cluster that contains the node clickview talks to).
+	// (the largest cluster that contains the node partwarden talks to).
 	// Set it to "-" to look at the connected node only.
 	RemoteCluster string `yaml:"remote_cluster,omitempty"`
 	// ReadOnly blocks every write coming from the UI for this cluster (DROP,
@@ -317,7 +318,7 @@ type Cluster struct {
 	ReadOnly bool     `yaml:"read_only,omitempty"`
 	TLS      TLS      `yaml:"tls,omitempty"`
 	Timeout  Duration `yaml:"timeout,omitempty"`
-	// NodeURL is how clickview reaches one node directly, for the
+	// NodeURL is how partwarden reaches one node directly, for the
 	// Rebalance page (schema sync and part moves must run on a given
 	// node). {host} is the host_name from system.clusters. Default: the
 	// scheme and port of the first url with {host}, e.g. http://{host}:8123.
@@ -612,6 +613,18 @@ func (c *Config) Cluster(name string) (*Cluster, bool) {
 	return nil, false
 }
 
+// defaultDataDir is ./partwarden-data, or ./clickview-data (the tool's former
+// name) when only that one exists, so data saved before the rename is kept.
+func defaultDataDir() string {
+	const dir, old = "./partwarden-data", "./clickview-data"
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		if st, err := os.Stat(old); err == nil && st.IsDir() {
+			return old
+		}
+	}
+	return dir
+}
+
 // check fills in storage: defaults. tenant.data_dir is the old name of dir.
 func (s *StorageConfig) check(p *TenantConfig) error {
 	if s.Dir == "" {
@@ -620,7 +633,7 @@ func (s *StorageConfig) check(p *TenantConfig) error {
 		return fmt.Errorf("config: storage.dir and tenant.data_dir (its old name) are both set: keep storage.dir")
 	}
 	if s.Dir == "" {
-		s.Dir = "./clickview-data"
+		s.Dir = defaultDataDir()
 	}
 	p.DataDir = s.Dir
 	if err := readSecret(&s.DSN, s.DSNFile, "storage.dsn_file"); err != nil {
@@ -639,7 +652,7 @@ func (s *StorageConfig) check(p *TenantConfig) error {
 			return fmt.Errorf("config: storage.dsn is for postgres, not sqlite")
 		}
 		if s.Path == "" {
-			s.Path = filepath.Join(s.Dir, "clickview.db")
+			s.Path = filepath.Join(s.Dir, "partwarden.db")
 		}
 	case StoragePostgres:
 		if s.DSN == "" {

@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// UserPrefs is what one user's browser remembers (the "clickview.*"
+// UserPrefs is what one user's browser remembers (the "partwarden.*"
 // localStorage keys: page choices, SQL console tabs and history, Explore's
 // dynamic fields and columns…), kept on the server so it follows the user
 // to another browser and survives clearing the browser's data.
@@ -31,7 +31,17 @@ func (p *Tenant) PrefsOf(user string) map[string]string {
 	if !ok || u.Values == nil {
 		return map[string]string{}
 	}
-	return maps.Clone(u.Values)
+	vals := maps.Clone(u.Values)
+	// Preferences saved under the tool's former name, clickview.
+	for k, v := range u.Values {
+		if rest, ok := strings.CutPrefix(k, "clickview."); ok {
+			delete(vals, k)
+			if _, ok := vals["partwarden."+rest]; !ok {
+				vals["partwarden."+rest] = v
+			}
+		}
+	}
+	return vals
 }
 
 // SetPrefs applies changes to the user's preferences: a nil value
@@ -42,8 +52,8 @@ func (p *Tenant) SetPrefs(user string, changes map[string]*string, replace bool)
 		vals = p.PrefsOf(user)
 	}
 	for k, v := range changes {
-		if !strings.HasPrefix(k, "clickview.") || len(k) > MaxPrefKeyLen {
-			return fmt.Errorf("preference key %q: must start with clickview. and be at most %d characters", k, MaxPrefKeyLen)
+		if !strings.HasPrefix(k, "partwarden.") || len(k) > MaxPrefKeyLen {
+			return fmt.Errorf("preference key %q: must start with partwarden. and be at most %d characters", k, MaxPrefKeyLen)
 		}
 		if v == nil {
 			delete(vals, k)

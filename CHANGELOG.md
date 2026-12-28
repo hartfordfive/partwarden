@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to clickview are listed here. Versions follow
+All notable changes to partwarden are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
 ## [0.2.0] - unreleased

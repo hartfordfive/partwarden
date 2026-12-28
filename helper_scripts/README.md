@@ -1,7 +1,7 @@
 # helper_scripts
 
 Small scripts that create test data on a ClickHouse cluster so you can try
-clickview's features by hand and see what they do. They only need `bash` and
+partwarden's features by hand and see what they do. They only need `bash` and
 `curl`.
 
 | Script | What it is for |
@@ -13,13 +13,13 @@ clickview's features by hand and see what they do. They only need `bash` and
 ### In one sentence
 
 It makes a cluster deliberately "wrong" (a table that exists on one shard
-only, and a table whose data all sits on one shard), so you can let clickview
+only, and a table whose data all sits on one shard), so you can let partwarden
 fix it and then check that it did.
 
 ### What it sets up
 
 ```
-                 before (after `setup`)                after clickview
+                 before (after `setup`)                after partwarden
             ┌───────────── ch1 ─────────────┐   ┌──── ch1 ────┐ ┌──── ch2 ────┐
  schema     │ rbtest_schema.events          │   │ events      │ │ events      │  ← copied
  copy       │   (created on ch1 only)       │   │             │ │ (same DDL)  │
@@ -40,7 +40,7 @@ fix it and then check that it did.
 Both tables use the cluster's macros:
 `ReplicatedMergeTree('/clickhouse/tables/{shard}/{database}/{table}', '{replica}')`.
 Each shard gets its own Keeper path, so ClickHouse never copies rows between
-shards by itself: only clickview's rebalancer moves them (with
+shards by itself: only partwarden's rebalancer moves them (with
 `FETCH PART` → `ATTACH PART` → `DROP PART`).
 
 ### Requirements
@@ -51,18 +51,18 @@ shards by itself: only clickview's rebalancer moves them (with
   cd docker/cluster && CLICKHOUSE_PASSWORD=changeme docker compose up -d
   ```
 
-- clickview running with that cluster in its config (`remote_cluster: lab`).
+- partwarden running with that cluster in its config (`remote_cluster: lab`).
 
 ### Walkthrough
 
 ```sh
 helper_scripts/rebalance-test.sh setup     # 1. create the test tables and data
-#   ... use clickview: Tools -> Rebalance shards ...
+#   ... use partwarden: Tools -> Rebalance shards ...
 helper_scripts/rebalance-test.sh status    # 2. check the result
 helper_scripts/rebalance-test.sh cleanup   # 3. drop everything
 ```
 
-`setup` prints the steps to follow in clickview (`steps` prints them again):
+`setup` prints the steps to follow in partwarden (`steps` prints them again):
 
 1. **Schema copy.** On ch2 the page lists the database `rbtest_schema` and the
    table `rbtest_schema.events` as missing. Copy them. Then `status` should say

@@ -21,6 +21,6 @@ clusters:
   - name: demo-readonly
     description: Same cluster, read-only viewer account
     urls: [http://127.0.0.1:18123]
-    username: clickview_viewer
+    username: partwarden_viewer
     password: viewer-password-demo   # demo-only account created by scripts/demo-cluster.sh
     read_only: true

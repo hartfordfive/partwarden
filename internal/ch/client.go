@@ -24,7 +24,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"clickview/internal/config"
+	"partwarden/internal/config"
 )
 
 // Observer is called after every request; the metrics package uses it to
@@ -58,7 +58,7 @@ type Response struct {
 // Options tune one statement.
 type Options struct {
 	// Kind labels the request in metrics and prefixes the query_id
-	// ("clickview-<kind>-..."), so clickview's own queries can be told apart.
+	// ("partwarden-<kind>-..."), so partwarden's own queries can be told apart.
 	Kind string
 	// Settings are ClickHouse query settings sent as URL parameters.
 	Settings url.Values
@@ -108,14 +108,14 @@ func New(cfg *config.Cluster, obs Observer) (*Client, error) {
 func (c *Client) Name() string            { return c.cfg.Name }
 func (c *Client) Config() *config.Cluster { return c.cfg }
 
-// NewQueryID returns "clickview-<kind>-<random>".
+// NewQueryID returns "partwarden-<kind>-<random>".
 func NewQueryID(kind string) string {
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	if kind == "" {
 		kind = "ui"
 	}
-	return "clickview-" + kind + "-" + hex.EncodeToString(b)
+	return "partwarden-" + kind + "-" + hex.EncodeToString(b)
 }
 
 // Do sends one SQL statement. URLs are tried round-robin; a connection
@@ -276,7 +276,7 @@ func ErrorFrom(r *Response) *Error {
 		e.Message, e.Name = m[2], m[3]
 	}
 	if e.Code == 164 && strings.Contains(e.Message, "Cannot modify") {
-		e.Message += " — the ClickHouse account clickview uses has readonly=1, which forbids the query settings clickview sends. Use readonly=2 (or grants) instead, see SETUP.md."
+		e.Message += " — the ClickHouse account partwarden uses has readonly=1, which forbids the query settings partwarden sends. Use readonly=2 (or grants) instead, see SETUP.md."
 	}
 	return e
 }

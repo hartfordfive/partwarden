@@ -20,11 +20,11 @@ flowchart LR
 
 1. Add the new nodes to `<remote_servers>` on **every** node (ClickHouse reloads
    it without a restart), each with its own `{shard}` and `{replica}` macros.
-2. clickview must reach every node's HTTP port **directly**, because each step
+2. partwarden must reach every node's HTTP port **directly**, because each step
    runs on a given node. For each node it tries, in order:
    1. the node's entry in `node_urls` (by `host_name`, or `host_name:port`
       with the native port from `system.clusters`);
-   2. any of the cluster's own `urls` that turns out to be that node (clickview
+   2. any of the cluster's own `urls` that turns out to be that node (partwarden
       asks each url which shard and replica it is). So a config that lists
       every node, like `urls: [http://127.0.0.1:8124, http://127.0.0.1:8125]`,
       needs nothing more;
@@ -38,7 +38,7 @@ flowchart LR
    clusters:
      - name: lab
        urls: [http://localhost:8124]
-       username: clickview_admin
+       username: partwarden_admin
        node_urls:                  # by host_name, or host_name:port
          ch1: http://localhost:8124
          ch2: http://localhost:8125
@@ -50,7 +50,7 @@ flowchart LR
    When a node cannot be reached, the page says which URL it tried and where
    that URL came from, and shows the `node_urls` lines to add.
 
-   Before it runs anything on a node, clickview checks that the node it
+   Before it runs anything on a node, partwarden checks that the node it
    reached reports itself (`is_local`) as that shard and replica in
    `system.clusters`. A wrong URL is refused, never used.
 3. Copying schemas and moving parts are **admin** actions, refused on a
@@ -60,12 +60,12 @@ flowchart LR
    GRANT ON CLUSTER prod
      SELECT, CREATE DATABASE, CREATE TABLE, CREATE VIEW, CREATE DICTIONARY,
      ALTER FETCH PARTITION, INSERT, ALTER DELETE, SYSTEM MERGES
-   ON *.* TO clickview_admin;
+   ON *.* TO partwarden_admin;
    ```
 
 ## 1 · Copy table schemas
 
-clickview reads `system.databases` and `system.tables` on every node and lists
+partwarden reads `system.databases` and `system.tables` on every node and lists
 what some nodes have and others don't. Each missing object is copied from a
 node that has it (one of the same shard when there is one), as
 `CREATE … IF NOT EXISTS`, so nothing that exists is ever changed. Statements
@@ -73,7 +73,7 @@ run node by node in this order: databases, tables, dictionaries, Distributed
 tables, views, materialized views.
 
 Example: table `app.events_local` exists on shard 1 only. On `ch3` (shard 2)
-clickview runs:
+partwarden runs:
 
 ```sql
 CREATE TABLE IF NOT EXISTS app.events_local (`ts` DateTime, …)
@@ -83,7 +83,7 @@ PARTITION BY toYYYYMM(ts) ORDER BY (kind, ts)
 
 `{shard}` and `{replica}` stay macros, so ch3 gets its own Keeper path for
 shard 2. When a table's path uses `{uuid}` (the default path of
-`ReplicatedMergeTree()` without arguments), clickview keeps the table's UUID
+`ReplicatedMergeTree()` without arguments), partwarden keeps the table's UUID
 (`CREATE TABLE … UUID '…'`) so all replicas agree on the path. Tables of a
 `Replicated` database are skipped: that engine copies them itself. A node that
 lacks a macro the statement uses is flagged.
@@ -111,7 +111,7 @@ exactly; the plan says so. The plan also warns about:
   (`optimize_skip_unused_shards` queries may miss them);
 - **Replacing / Collapsing / Aggregating / Summing** engines: their merges only
   combine rows within one shard;
-- non-replicated tables: the plan and its SQL are shown, but clickview cannot
+- non-replicated tables: the plan and its SQL are shown, but partwarden cannot
   move them (FETCH PART needs Keeper).
 
 **Show SQL runbook** gives the same steps as SQL to run by hand.
@@ -130,7 +130,7 @@ background job moves the parts one by one:
 | ③ | a source replica | `ALTER TABLE db.t DROP PART 'p'` (replicated to its shard-mates) |
 | end | every replica of the source shards | `SYSTEM START MERGES db.t`, also after an error or a cancel |
 
-Data goes replica to replica over the interserver port, not through clickview.
+Data goes replica to replica over the interserver port, not through partwarden.
 Between ② and ③ the part's rows are on both shards for a moment, so a query
 through a Distributed table may count them twice. Materialized views are not
 triggered by ATTACH, so their targets are not double-counted.
@@ -147,7 +147,7 @@ state that part is in, for example:
 
 Every step is written to the audit log (`rebalance.*` actions). A plan is kept
 on the server for an hour, and the job runs exactly the moves you approved.
-Only one job runs per cluster at a time; jobs are not resumed after clickview
+Only one job runs per cluster at a time; jobs are not resumed after partwarden
 restarts (make a new plan: parts already moved are no longer on the old shard).
 
 ## API

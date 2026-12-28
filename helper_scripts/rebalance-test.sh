@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test data for clickview's Tools -> Rebalance shards page (schema copy and
+# Test data for partwarden's Tools -> Rebalance shards page (schema copy and
 # part rebalancing). Made for the docker/cluster "lab" cluster (2 shards x 1
 # replica + Keeper), but any 2-shard cluster works: set the variables below.
 #
@@ -37,7 +37,7 @@ ROWS=${ROWS:-200000}
 SCHEMA_DB=rbtest_schema
 DB=rbtest
 TABLE=events
-BASELINE_FILE=${TMPDIR:-/tmp}/clickview-rebalance-test.baseline
+BASELINE_FILE=${TMPDIR:-/tmp}/partwarden-rebalance-test.baseline
 ZK_PATH="/clickhouse/tables/{shard}/{database}/{table}"
 
 if [ -t 1 ]; then B=$'\033[1m'; G=$'\033[32m'; R=$'\033[31m'; Y=$'\033[33m'; C=$'\033[36m'; N=$'\033[0m'
@@ -90,7 +90,7 @@ total_rows() {
 steps() {
   cat <<EOF
 
-${B}Now in clickview:${N} open ${B}Tools -> Rebalance shards${N} on the ${B}$CLUSTER${N} cluster.
+${B}Now in partwarden:${N} open ${B}Tools -> Rebalance shards${N} on the ${B}$CLUSTER${N} cluster.
 
 ${C}1. Schema copy${N}
    - ch2 (shard 02) should list ${B}database $SCHEMA_DB${N} and ${B}table $SCHEMA_DB.$TABLE${N} as missing.
@@ -136,7 +136,7 @@ setup() {
     PARTITION BY toYYYYMM(ts)
     ORDER BY (action, user_id, ts)
     TTL ts + INTERVAL 1 YEAR
-    COMMENT 'clickview rebalance test: created on ch1 only'" >/dev/null
+    COMMENT 'partwarden rebalance test: created on ch1 only'" >/dev/null
   sql "$CH1_URL" "INSERT INTO $SCHEMA_DB.$TABLE (ts, user_id, action)
     SELECT now() - number, number % 1000, ['view','click','buy'][number % 3 + 1] FROM numbers(1000)" >/dev/null
   echo "   created on ch1; ch2 has neither the database nor the table"

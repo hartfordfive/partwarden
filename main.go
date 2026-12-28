@@ -1,4 +1,4 @@
-// Command clickview is a small web UI for observing and managing ClickHouse
+// Command partwarden is a small web UI for observing and managing ClickHouse
 // clusters, with a top-like running-queries view and Prometheus metrics.
 package main
 
@@ -16,24 +16,24 @@ import (
 	"syscall"
 	"time"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/metrics"
-	"clickview/internal/server"
-	"clickview/internal/store"
-	"clickview/internal/tenant"
-	"clickview/internal/topology"
-	"clickview/web"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/metrics"
+	"partwarden/internal/server"
+	"partwarden/internal/store"
+	"partwarden/internal/tenant"
+	"partwarden/internal/topology"
+	"partwarden/web"
 )
 
-const usage = `clickview: a web UI for observing and managing ClickHouse clusters
+const usage = `partwarden: a web UI for observing and managing ClickHouse clusters
 
 Usage:
-  clickview run -c /path/to/config.yml [-listen :8080] [-debug]
-  clickview version
-  clickview help
+  partwarden run -c /path/to/config.yml [-listen :8080] [-debug]
+  partwarden version
+  partwarden help
 
-Run "clickview run -h" to see every flag of the run command.
+Run "partwarden run -h" to see every flag of the run command.
 `
 
 func main() {
@@ -111,7 +111,7 @@ func run(args []string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Everything clickview saves (alerts, reports, views, dashboards,
+	// Everything partwarden saves (alerts, reports, views, dashboards,
 	// preferences, audit log) goes to the storage: backend.
 	st, err := store.Open(cfg.Storage)
 	if err != nil {
@@ -173,9 +173,9 @@ func run(args []string) int {
 	if cfg.Server.TLSCertFile != "" {
 		scheme = "https"
 	}
-	slog.Info("clickview listening", "addr", ln.Addr().String(), "scheme", scheme, "auth", cfg.AuthEnabled(), "clusters", len(list), "version", Version, "commit", buildInfo().Commit)
+	slog.Info("partwarden listening", "addr", ln.Addr().String(), "scheme", scheme, "auth", cfg.AuthEnabled(), "clusters", len(list), "version", Version, "commit", buildInfo().Commit)
 	if scheme == "http" && cfg.AuthEnabled() && !config.IsLoopback(cfg.Listen) {
-		slog.Warn("logins are sent over plain HTTP: set server.tls_cert_file/tls_key_file or put clickview behind an HTTPS proxy")
+		slog.Warn("logins are sent over plain HTTP: set server.tls_cert_file/tls_key_file or put partwarden behind an HTTPS proxy")
 	}
 	if scheme == "https" {
 		err = srv.ServeTLS(ln, cfg.Server.TLSCertFile, cfg.Server.TLSKeyFile)

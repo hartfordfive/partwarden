@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/store"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/store"
 )
 
 func TestScheduleNext(t *testing.T) {
@@ -114,7 +114,7 @@ func TestAlertFiresOnceAndResolves(t *testing.T) {
 func TestReportByEmail(t *testing.T) {
 	chs := httptest.NewServer(&chValue{})
 	defer chs.Close()
-	cfg := &config.TenantConfig{DataDir: t.TempDir(), SMTP: &config.SMTPConfig{Host: "mail", Port: 587, From: "clickview@example.com"},
+	cfg := &config.TenantConfig{DataDir: t.TempDir(), SMTP: &config.SMTPConfig{Host: "mail", Port: 587, From: "partwarden@example.com"},
 		Channels: []config.Channel{{Name: "dba", Type: "email", To: []string{"dba@example.com"}}}}
 	cl, _ := ch.New(&config.Cluster{Name: "prod", URLs: []string{chs.URL}}, nil)
 	p, _ := New(cfg, map[string]*ch.Client{"prod": cl}, nil)
@@ -294,24 +294,32 @@ func TestPrefsPerUser(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := func(s string) *string { return &s }
-	if err := p.SetPrefs("ann", map[string]*string{"clickview.prefs": v(`{"a":1}`), "clickview.history": v(`["SELECT 1"]`)}, false); err != nil {
+	if err := p.SetPrefs("ann", map[string]*string{"partwarden.prefs": v(`{"a":1}`), "partwarden.history": v(`["SELECT 1"]`)}, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := p.SetPrefs("ann", map[string]*string{"clickview.history": nil}, false); err != nil {
+	if err := p.SetPrefs("ann", map[string]*string{"partwarden.history": nil}, false); err != nil {
 		t.Fatal(err)
 	}
 	if err := p.SetPrefs("ann", map[string]*string{"other.key": v("x")}, false); err == nil {
-		t.Fatal("keys outside clickview. must be refused")
+		t.Fatal("keys outside partwarden. must be refused")
 	}
 	// A restart reads them back from the database; bob sees none of ann's.
 	p2, err := New(cfg, map[string]*ch.Client{}, be)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := p2.PrefsOf("ann"); len(got) != 1 || got["clickview.prefs"] != `{"a":1}` {
+	if got := p2.PrefsOf("ann"); len(got) != 1 || got["partwarden.prefs"] != `{"a":1}` {
 		t.Fatalf("ann: %v", got)
 	}
 	if got := p2.PrefsOf("bob"); len(got) != 0 {
 		t.Fatalf("bob: %v", got)
+	}
+	// Preferences stored under the former name (clickview.) are renamed, and
+	// the next save drops the old keys.
+	if err := p2.Prefs.Put(UserPrefs{User: "eve", Values: map[string]string{"clickview.prefs": "old", "clickview.history": "h", "partwarden.prefs": "new"}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := p2.PrefsOf("eve"); len(got) != 2 || got["partwarden.prefs"] != "new" || got["partwarden.history"] != "h" {
+		t.Fatalf("eve: %v", got)
 	}
 }

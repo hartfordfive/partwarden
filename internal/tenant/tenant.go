@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/sqlguard"
-	"clickview/internal/store"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/store"
 )
 
 // Tenant is everything the tenant features (alerts, shared views, reports,
@@ -107,7 +107,7 @@ func (p *Tenant) Client(name string) (*ch.Client, error) {
 }
 
 // CheckReadSQL makes sure an alert, report or panel runs a single
-// read-only statement (they run unattended, with clickview's account).
+// read-only statement (they run unattended, with partwarden's account).
 func CheckReadSQL(sql string) error {
 	if strings.TrimSpace(sql) == "" {
 		return fmt.Errorf("the SQL is empty")

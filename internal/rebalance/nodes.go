@@ -10,9 +10,9 @@
 //	destination replica:  ALTER TABLE t ATTACH PART 'p'     (replicated to its shard)
 //	source replica:       ALTER TABLE t DROP PART 'p'       (replicated to its shard)
 //
-// Nodes come from system.clusters (the remote cluster clickview uses), and
+// Nodes come from system.clusters (the remote cluster partwarden uses), and
 // their HTTP URL from the cluster's node_url / node_urls config. Before
-// anything runs on a node, clickview checks that the node it reached is the
+// anything runs on a node, partwarden checks that the node it reached is the
 // one it meant: the node itself must report that shard and replica as
 // is_local in system.clusters.
 package rebalance
@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/ch"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/topology"
 )
 
 // Kind is the metrics label and query_id prefix of everything this package sends.
@@ -110,7 +110,7 @@ func (c *Cluster) First(shard int) *Node {
 //     first url with the host_name from system.clusters).
 func Connect(ctx context.Context, c *ch.Client, topo topology.Info) (*Cluster, error) {
 	if topo.Cluster == "" || len(topo.Nodes) < 2 {
-		return nil, fmt.Errorf("rebalancing needs a multi-node cluster in <remote_servers>: clickview sees a single node (set remote_cluster in the config if it picked the wrong one)")
+		return nil, fmt.Errorf("rebalancing needs a multi-node cluster in <remote_servers>: partwarden sees a single node (set remote_cluster in the config if it picked the wrong one)")
 	}
 	cfg := c.Config()
 	known := discover(ctx, c, topo.Cluster)

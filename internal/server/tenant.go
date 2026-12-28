@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"clickview/internal/config"
-	"clickview/internal/tenant"
+	"partwarden/internal/config"
+	"partwarden/internal/tenant"
 )
 
 // Routes of the tenant features (alerts, shared views and dashboards,
@@ -92,7 +92,7 @@ func (s *Server) handleAudit(w http.ResponseWriter, r *http.Request) {
 	s.audit(r, "", "audit.read", q.Encode(), "ok", "")
 	if q.Get("format") == "csv" {
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="clickview-audit.csv"`)
+		w.Header().Set("Content-Disposition", `attachment; filename="partwarden-audit.csv"`)
 		cw := csv.NewWriter(w)
 		cw.Write([]string{"time", "user", "role", "remote", "cluster", "action", "target", "outcome", "message"})
 		for _, e := range evs {
@@ -214,7 +214,7 @@ func (s *Server) handleAlertTestNotify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err := s.tenant.Notifier.Send(r.Context(), rule.Channels, tenant.Message{Kind: "alert.firing", Title: "[TEST] " + rule.Name + " on " + rule.Cluster,
-		Text: "This is a test notification from clickview.", DedupKey: "clickview-test-" + rule.ID,
+		Text: "This is a test notification from partwarden.", DedupKey: "partwarden-test-" + rule.ID,
 		Fields: map[string]any{"rule": "[TEST] " + rule.Name, "cluster": rule.Cluster, "rule_id": "test-" + rule.ID}})
 	s.audit(r, rule.Cluster, "alert.test", rule.Name, outcomeOf(err), errText(err))
 	if err != nil {

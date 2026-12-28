@@ -1,5 +1,5 @@
 # A two-node ClickHouse cluster (2 shards × 1 replica) plus one ClickHouse
-# Keeper and a 3-peer Alertmanager cluster, for trying clickview.
+# Keeper and a 3-peer Alertmanager cluster, for trying partwarden.
 # See docs/demo-cluster.md.
 #
 #   CLICKHOUSE_PASSWORD=changeme docker compose up -d
@@ -57,7 +57,7 @@ services:
     container_name: ch-lab-1
     hostname: ch1
     ports:
-      - "8124:8123"   # HTTP (clickview, curl)
+      - "8124:8123"   # HTTP (partwarden, curl)
       - "9001:9000"   # native protocol (clickhouse client)
       - "9363:9363"   # Prometheus /metrics, remote /write and /read
     volumes:
@@ -84,7 +84,7 @@ services:
       - ${CH_DATA:-/Users/alain/apps/clickhouse/cluster}/ch2/logs:/var/log/clickhouse-server
 
   # A 3-peer Alertmanager cluster. Peers gossip on :9094 inside the network to
-  # share silences and avoid duplicate notifications; clickview posts each
+  # share silences and avoid duplicate notifications; partwarden posts each
   # alert to all three (see the "alertmanager" channel in docs/TENANT.md).
   am1:
     <<: *alertmanager
