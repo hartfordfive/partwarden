@@ -1,6 +1,7 @@
 # ---- Build output
 /bin/
 /dist/
+/partwarden
 /clickview
 /chadmin
 *.exe
@@ -37,6 +38,7 @@ config*.yml
 *.p12
 secrets/
 # Settings exported from the UI (Settings → Export)
+partwarden-settings-*.json
 clickview-settings-*.json
 chadmin-settings-*.json
 
@@ -63,3 +65,7 @@ Thumbs.db
 
 # ---- Local Claude Code settings
 .claude/settings.local.json
+
+# ---- partwarden tenant-feature data (alerts, views, reports, audit log)
+/partwarden-data/
+/clickview-data/

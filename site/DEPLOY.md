@@ -1,13 +1,13 @@
-# Deploying the clickview site to GitHub Pages
+# Deploying the partwarden site to GitHub Pages
 
 **Short version:** the site lives in `site/` in this repo. A GitHub Actions workflow
-publishes it to **https://hartfordfive.github.io/clickview/** every time you push a change
+publishes it to **https://hartfordfive.github.io/partwarden/** every time you push a change
 under `site/` or `docs/screenshots/` to `main`. `make site-publish` runs it on demand.
 
 ```
- your Mac                         GitHub (hartfordfive/clickview)                       visitors
+ your Mac                         GitHub (hartfordfive/partwarden)                      visitors
 ┌──────────────────────┐  push  ┌──────────────────────────────────────────┐  HTTPS  ┌─────────┐
-│ clickview/           │ ─────▶ │ main                                     │ ──────▶ │ browser │
+│ partwarden/          │ ─────▶ │ main                                     │ ──────▶ │ browser │
 │ ├─ site/  ◀── page   │        │  └─ .github/workflows/pages.yml          │         └─────────┘
 │ ├─ docs/screenshots/ │        │      1. copy site/ (minus *.md) → _site/ │
 │ └─ Makefile          │        │      2. add docs/screenshots/*.png        │
@@ -17,7 +17,7 @@ under `site/` or `docs/screenshots/` to `main`. `make site-publish` runs it on d
 ```
 
 All links in the page are relative (`assets/style.css`, `assets/screens/…`), so the
-same files work at `localhost:8000/`, at `/clickview/` and on a custom domain.
+same files work at `localhost:8000/`, at `/partwarden/` and on a custom domain.
 
 ---
 
@@ -36,7 +36,7 @@ same files work at `localhost:8000/`, at `/clickview/` and on a custom domain.
 ## 1. One-time setup (2 minutes)
 
 1. Push the repo with `site/` and `.github/workflows/pages.yml` to GitHub (the repo must be public on a free plan).
-2. On GitHub: **hartfordfive/clickview → Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. On GitHub: **hartfordfive/partwarden → Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Run it once:
 
    ```bash
@@ -44,7 +44,7 @@ same files work at `localhost:8000/`, at `/clickview/` and on a custom domain.
    gh run watch               # follow it; takes about 30 seconds
    ```
 
-4. Open https://hartfordfive.github.io/clickview/
+4. Open https://hartfordfive.github.io/partwarden/
 
 The first run creates a `github-pages` environment in the repo. That's expected.
 
@@ -67,10 +67,10 @@ not produced by `scripts/screenshots.sh`; replace those by hand.
 
 ## Optional: a custom domain
 
-Example: you want `clickview.example.com` instead of `hartfordfive.github.io/clickview/`.
+Example: you want `partwarden.example.com` instead of `hartfordfive.github.io/partwarden/`.
 
 ```
- visitor ──DNS──▶ clickview.example.com  CNAME ─▶ hartfordfive.github.io ──▶ GitHub Pages ──▶ this repo's site
+ visitor ──DNS──▶ partwarden.example.com CNAME ─▶ hartfordfive.github.io ──▶ GitHub Pages ──▶ this repo's site
                   (set at your registrar)                                    (Settings → Pages → Custom domain)
 ```
 
@@ -80,9 +80,9 @@ Example: you want `clickview.example.com` instead of `hartfordfive.github.io/cli
 
 | Type | Name | Value |
 |---|---|---|
-| CNAME | `clickview` | `hartfordfive.github.io.` |
+| CNAME | `partwarden` | `hartfordfive.github.io.` |
 
-**Apex domain** (e.g. `clickview.dev`):
+**Apex domain** (e.g. `partwarden.dev`):
 
 | Type | Name | Value |
 |---|---|---|
@@ -99,12 +99,12 @@ Example: you want `clickview.example.com` instead of `hartfordfive.github.io/cli
 Check it (minutes to a few hours):
 
 ```bash
-dig +short clickview.example.com      # → hartfordfive.github.io. and 185.199.x.153
+dig +short partwarden.example.com     # → hartfordfive.github.io. and 185.199.x.153
 ```
 
 ### 2. Tell GitHub
 
-**Settings → Pages → Custom domain** → `clickview.example.com` → **Save**. With the Actions
+**Settings → Pages → Custom domain** → `partwarden.example.com` → **Save**. With the Actions
 source this setting is all you need; no `CNAME` file in `site/`.
 
 ### 3. HTTPS
@@ -125,7 +125,7 @@ What the page already does:
 | In the page | Why it helps |
 |---|---|
 | `<title>` and meta description with "ClickHouse monitoring", "management UI", "open-source" | What Google shows as the result's headline and snippet |
-| `<link rel="canonical" href="https://hartfordfive.github.io/clickview/">` | One official URL, so `/clickview/index.html` and `/clickview/?x` don't compete |
+| `<link rel="canonical" href="https://hartfordfive.github.io/partwarden/">` | One official URL, so `/partwarden/index.html` and `/partwarden/?x` don't compete |
 | Open Graph + Twitter tags, `assets/og-image.png` (1200×630) | A proper preview card when the link is shared in Slack, LinkedIn, X, Discord |
 | JSON-LD `SoftwareApplication` (free, Apache 2.0, Linux/macOS/Windows) | Lets search engines understand it's a software product |
 | `sitemap.xml` with the page and key screenshots | Tells crawlers what to index, including images |
@@ -138,10 +138,10 @@ they are absolute on purpose.
 ### After the first deploy (10 minutes, once)
 
 1. **Google Search Console** → https://search.google.com/search-console → *Add property* →
-   **URL prefix** `https://hartfordfive.github.io/clickview/` → verify with the
+   **URL prefix** `https://hartfordfive.github.io/partwarden/` → verify with the
    **HTML tag** method: paste the `<meta name="google-site-verification" …>` line it gives you
    into the `<head>` of `site/index.html`, push, then click *Verify*.
-2. In Search Console → **Sitemaps** → submit `https://hartfordfive.github.io/clickview/sitemap.xml`.
+2. In Search Console → **Sitemaps** → submit `https://hartfordfive.github.io/partwarden/sitemap.xml`.
 3. Optional: the same in **Bing Webmaster Tools** (it can import from Search Console in one click).
 4. Check the preview card: paste the URL in https://www.opengraph.xyz or post it in a Slack DM to yourself.
 
@@ -155,7 +155,7 @@ is allowed, which is what we want. Submitting the sitemap in Search Console repl
 ```
 User-agent: *
 Allow: /
-Sitemap: https://clickview.example.com/sitemap.xml
+Sitemap: https://partwarden.example.com/sitemap.xml
 ```
 
 ### What helps most from here
@@ -163,7 +163,7 @@ Sitemap: https://clickview.example.com/sitemap.xml
 - **Links to the page.** Put the URL in the GitHub repo's *About → Website* field and at the top of
   the README; mention it in the ClickHouse community (Slack, GitHub discussions, awesome-clickhouse lists).
 - **GitHub repo topics**: `clickhouse`, `clickhouse-gui`, `clickhouse-monitoring`, `observability`, `golang`.
-- **A custom domain** (e.g. `clickview.dev`) ranks and reads better than a `github.io` path over time.
+- **A custom domain** (e.g. `partwarden.dev`) ranks and reads better than a `github.io` path over time.
 
 ---
 

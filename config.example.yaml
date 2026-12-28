@@ -1,13 +1,13 @@
-# clickview configuration
+# partwarden configuration
 #
 # Any ${VAR} is expanded from the environment, so secrets can stay out of
-# this file:  CH_PROD_PASSWORD=... clickview run -c config.yaml
+# this file:  CH_PROD_PASSWORD=... partwarden run -c config.yaml
 
 # Default 127.0.0.1:8080 (this machine only). Listening on any other
 # address (":8080", "0.0.0.0:8080") requires the auth: block below.
 listen: "127.0.0.1:8080"
 
-# clickview login (HTTP basic auth), one entry per person. Roles:
+# partwarden login (HTTP basic auth), one entry per person. Roles:
 #   viewer   - SELECT / SHOW / DESCRIBE / EXPLAIN only, always sent with readonly=2
 #   operator - viewer + KILL QUERY / MUTATION, SYSTEM FLUSH LOGS, SYSTEM DROP … CACHE,
 #              SYSTEM SYNC / RESTART REPLICA, SYSTEM START …, CHECK TABLE
@@ -17,22 +17,28 @@ listen: "127.0.0.1:8080"
 # auth:
 #   users:
 #     - username: carol
-#       password_file: /etc/clickview/users/carol   # one line; or password: ${CAROL_PASSWORD}
+#       password_file: /etc/partwarden/users/carol  # one line; or password: ${CAROL_PASSWORD}
 #       role: admin
 #     - username: alice
 #       password: ${ALICE_PASSWORD}
 #       role: operator
 #   protect_metrics: false
 
-# Only if a reverse proxy in front of clickview already logs people in:
+# Only if a reverse proxy in front of partwarden already logs people in:
 # insecure_allow_no_auth: true
 
 # server:
-#   tls_cert_file: /etc/clickview/tls.crt     # serve HTTPS directly
-#   tls_key_file: /etc/clickview/tls.key
-#   allowed_hosts: [clickview.example.com]    # Host names browsers use; default: any
+#   tls_cert_file: /etc/partwarden/tls.crt    # serve HTTPS directly
+#   tls_key_file: /etc/partwarden/tls.key
+#   allowed_hosts: [partwarden.example.com]   # Host names browsers use; default: any
 #                                           # (localhost only when listening on 127.0.0.1)
 #   max_body_mb: 10                         # largest SQL text accepted from the browser
+#   pprof:                                  # Go profiling (/debug/pprof/), off by default
+#     enabled: false
+#     listen: 127.0.0.1:6060                # own listener, no login: loopback only unless
+#     # insecure_allow_remote: true         # you set this (profiles can hold secrets)
+#
+# GET /healthz always answers "ok" (no login, no Host check) for liveness probes.
 
 queries:
   # Default auto-refresh interval of the Running queries page (changeable in the UI).
@@ -53,12 +59,70 @@ metrics:
   enabled: true
   # How often every cluster is polled for /metrics. Scrapes never hit ClickHouse.
   interval: 30s
-  # Queries running longer than this count in clickview_queries_long_running.
+  # Queries running longer than this count in partwarden_queries_long_running.
   long_query_threshold: 1m
-  # Unfinished mutations older than this count in clickview_mutations_stuck.
+  # Unfinished mutations older than this count in partwarden_mutations_stuck.
   stuck_mutation_after: 1h
   # system.metrics / events / asynchronous_metrics are NOT repeated: enable
   # ClickHouse's own <prometheus> endpoint for those (see README).
+
+# ---- Storage ------------------------------------------------------------
+# Where partwarden keeps what it saves: alerts and their state, saved views,
+# dashboards, report schedules, each user's preferences (page choices, SQL
+# console tabs and history, Explore's dynamic fields…) and the audit log.
+# Default: JSON files in ./partwarden-data. Pick one:
+#
+# storage:
+#   type: file                         # default
+#   dir: ./partwarden-data
+#
+# storage:
+#   type: sqlite                       # one database file, no server needed
+#   path: ./partwarden-data/partwarden.db # default <dir>/partwarden.db
+#
+# storage:
+#   type: postgres                     # tables partwarden_records and partwarden_audit are created on start
+#   dsn: postgres://partwarden:${PARTWARDEN_PG_PASSWORD}@db.example.com:5432/partwarden?sslmode=require
+#   # dsn_file: /run/secrets/partwarden-pg-dsn  # or read the whole DSN from a file
+#
+# Only one partwarden may use a given store: each loads it at startup.
+
+# ---- Tenant features (optional settings) ---------------------------------
+# Alerts, saved views and dashboards, the audit log, scheduled reports and
+# the Fleet page are free and always on. This block only says where alerts
+# and reports are sent (their data goes to storage: above). See docs/TENANT.md.
+#
+# tenant:
+#   public_url: https://partwarden.example.com  # links in alerts and reports
+#   audit:
+#     retention_days: 90
+#     log_reads: false                 # true also records SELECTs from the SQL console
+#   smtp:                              # only needed for email channels
+#     host: smtp.example.com
+#     port: 587
+#     username: partwarden@example.com
+#     password_file: /run/secrets/smtp-password
+#     from: "partwarden <partwarden@example.com>"
+#   channels:                          # where alerts and reports can go
+#     - name: ops-slack
+#       type: slack
+#       url: ${SLACK_WEBHOOK_URL}
+#     - name: oncall
+#       type: pagerduty
+#       routing_key: ${PAGERDUTY_ROUTING_KEY}
+#     - name: alertmanager               # alerts only; routed by your Alertmanager config
+#       type: alertmanager
+#       urls:                            # every peer of the cluster; each alert goes to all of them
+#         - http://alertmanager-0:9093     # user:password@ in a URL for basic auth
+#         - http://alertmanager-1:9093
+#         - http://alertmanager-2:9093
+#       labels: { team: data, severity: critical }
+#     - name: dba-team
+#       type: email
+#       to: [dba@example.com]
+#     - name: automation
+#       type: webhook
+#       url: https://hooks.example.com/partwarden
 
 clusters:
   - name: prod
@@ -67,21 +131,27 @@ clusters:
     urls:
       - https://ch-prod-1.example.com:8443
       - https://ch-prod-2.example.com:8443
-    username: clickview                  # a dedicated account, see SETUP.md
-    password: ${CH_PROD_PASSWORD}      # or password_file: /etc/clickview/prod.password
+    username: partwarden                 # a dedicated account, see SETUP.md
+    password: ${CH_PROD_PASSWORD}      # or password_file: /etc/partwarden/prod.password
     # The <remote_servers> cluster used to read every node with
     # clusterAllReplicas(). Default: detected (the largest cluster that
     # contains the connected node). "-" means: only the connected node.
     remote_cluster: prod
     tls:
-      ca_file: /etc/clickview/prod-ca.pem
+      ca_file: /etc/partwarden/prod-ca.pem
     timeout: 60s
+    # How the Rebalance shards page reaches ONE node directly (copying
+    # schemas and moving parts run on given nodes). {host} is host_name in
+    # system.clusters. Default: the scheme and port of the first url.
+    # node_url: "https://{host}:8443"
+    # node_urls:                         # per node, by host_name or host_name:port
+    #   ch-prod-3: https://ch-prod-3.example.com:8443
 
   - name: reporting
     description: Reporting replica (read-only for safety)
     urls: [https://ch-reporting.example.com:8443]
-    username: clickview_ro
-    password_file: /etc/clickview/reporting.password
+    username: partwarden_ro
+    password_file: /etc/partwarden/reporting.password
     read_only: true                    # only SELECT/SHOW/DESCRIBE/EXPLAIN, whatever the role
 
   - name: local

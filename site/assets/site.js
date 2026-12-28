@@ -1,4 +1,4 @@
-// clickview product site: tabs, tour, lightbox, copy buttons, theme. No dependencies.
+// partwarden product site: tabs, tour, lightbox, copy buttons, theme. No dependencies.
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -25,7 +25,7 @@
       $$('.tour-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
       var name = tab.querySelector('b').textContent;
       var img = $('#tour-img');
-      img.src = tab.dataset.img; img.alt = 'clickview ' + name + ' page';
+      img.src = tab.dataset.img; img.alt = 'partwarden ' + name + ' page';
       $('#tour-src').textContent = tab.dataset.src;
       $('#tour-url').textContent = '127.0.0.1:8090/#/demo/' + (urlFor[name] || '');
     });

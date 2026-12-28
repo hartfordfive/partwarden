@@ -1,6 +1,6 @@
 .PHONY: build test run version demo demo-cluster demo-stop populate otel-logs ttl-demo load screenshots site site-preview site-publish docker clean release
 
-BIN := bin/clickview
+BIN := bin/partwarden
 
 VERSION    := $(shell cat VERSION.txt)
 COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
@@ -31,7 +31,7 @@ demo-cluster:
 demo-stop:
 	scripts/demo-cluster.sh stop
 
-# The demo cluster + some live query load + clickview on http://127.0.0.1:8090
+# The demo cluster + some live query load + partwarden on http://127.0.0.1:8090
 demo: build demo-cluster
 	scripts/load.sh & ./$(BIN) run -c config.demo.yaml; kill %1 2>/dev/null || true
 
@@ -59,7 +59,7 @@ screenshots:
 
 # ---- Product site (site/), deployed to GitHub Pages by .github/workflows/pages.yml
 SITE_PORT ?= 8000
-PAGES_URL := https://hartfordfive.github.io/clickview/
+PAGES_URL := https://hartfordfive.github.io/partwarden/
 
 # Copy the current UI screenshots into the site (the Pages workflow does the same).
 site:
@@ -83,10 +83,10 @@ site-publish:
 
 docker:
 	docker build --build-arg COMMIT=$(COMMIT)$(DIRTY) --build-arg BUILD_DATE=$(BUILD_DATE) \
-		-t clickview:$(VERSION) -t clickview:latest .
+		-t partwarden:$(VERSION) -t partwarden:latest .
 
 # Cross-compile for the popular OS/CPU combos and package each one as
-#   dist/clickview-<version>-<os>-<arch>.tgz
+#   dist/partwarden-<version>-<os>-<arch>.tgz
 PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64
 RELEASE_FILES := config.example.yaml README.md SETUP.md VERSION.txt LICENSE
 
@@ -95,11 +95,11 @@ release:
 	@for p in $(PLATFORMS); do \
 		os=$${p%/*}; arch=$${p#*/}; ext=; \
 		[ "$$os" = windows ] && ext=.exe; \
-		name=clickview-$(VERSION)-$$os-$$arch; \
+		name=partwarden-$(VERSION)-$$os-$$arch; \
 		echo "building $$name.tgz"; \
 		mkdir -p dist/$$name || exit 1; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags "$(LDFLAGS)" \
-			-o dist/$$name/clickview$$ext . || exit 1; \
+			-o dist/$$name/partwarden$$ext . || exit 1; \
 		cp $(RELEASE_FILES) dist/$$name/ || exit 1; \
 		COPYFILE_DISABLE=1 tar -C dist -czf dist/$$name.tgz $$name || exit 1; \
 		rm -r dist/$$name; \

@@ -9,7 +9,7 @@ set -uo pipefail
 
 CH_URL=${CH_URL:-http://127.0.0.1:18121}
 CLUSTER=${CLUSTER:-demo}
-DB=${DB:-clickview_demo}
+DB=${DB:-partwarden_demo}
 ADMIN=${CH_USER:-default}:${CH_PASSWORD:-}
 
 q() { curl -sS -u "$1" "$CH_URL/?$2" --data-binary "$3" >/dev/null 2>&1; }

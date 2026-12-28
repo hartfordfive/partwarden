@@ -16,12 +16,13 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/metrics"
-	"clickview/internal/queries"
-	"clickview/internal/sqlguard"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/metrics"
+	"partwarden/internal/queries"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
+	"partwarden/internal/topology"
 )
 
 type Server struct {
@@ -30,19 +31,26 @@ type Server struct {
 	poller  *metrics.Poller
 	topo    *topology.Resolver
 	static  fs.FS
+	tenant  *tenant.Tenant
+	rb      *rebalanceState
 }
 
 // Version is shown in the UI next to the GitHub link. main sets it at startup.
 var Version = "dev"
 
-func New(cfg *config.Config, clients map[string]*ch.Client, poller *metrics.Poller, topo *topology.Resolver, static fs.FS) *Server {
-	return &Server{cfg: cfg, clients: clients, poller: poller, topo: topo, static: static}
+func New(cfg *config.Config, clients map[string]*ch.Client, poller *metrics.Poller, topo *topology.Resolver, static fs.FS, p *tenant.Tenant) *Server {
+	return &Server{cfg: cfg, clients: clients, poller: poller, topo: topo, static: static, tenant: p, rb: newRebalanceState()}
 }
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /metrics", promhttp.HandlerFor(s.poller.Registry(), promhttp.HandlerOpts{}))
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok\n") })
+	// Liveness probe: no login, no Host check, never cached. GET also answers HEAD.
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		io.WriteString(w, "ok\n")
+	})
 
 	mux.HandleFunc("GET /api/config", s.handleConfig)
 	mux.HandleFunc("GET /api/clusters/{cluster}/topology", s.handleTopology)
@@ -50,6 +58,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/clusters/{cluster}/queries", s.handleQueries)
 	mux.HandleFunc("POST /api/clusters/{cluster}/queries/kill", s.handleKillQuery)
 	mux.HandleFunc("POST /api/clusters/{cluster}/mutations/kill", s.handleKillMutation)
+	s.tenantRoutes(mux)
+	s.prefsRoutes(mux)
+	s.rebalanceRoutes(mux)
 
 	fileServer := http.FileServerFS(s.static)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", fileServer))
@@ -197,7 +208,7 @@ func (s *Server) handleTopology(w http.ResponseWriter, r *http.Request) {
 type queryReq struct {
 	SQL string `json:"sql"`
 	// Console marks statements typed by a person: they are tagged
-	// clickview-console-… (so they show up in the Queries view and can be
+	// partwarden-console-… (so they show up in the Queries view and can be
 	// killed) and capped by console.max_rows / max_execution_time.
 	Console bool `json:"console"`
 	// QueryID lets the console kill its own running statement.
@@ -222,6 +233,7 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
 	if !permitted(u.Role, c.Config().ReadOnly, class) {
 		slog.Warn("audit: refused", "user", u.Name, "role", u.Role, "cluster", c.Name(), "class", class.String(), "sql", head, "remote", clientIP(r))
+		s.audit(r, c.Name(), "sql."+strings.ToLower(class.String()), head, "refused", refused(u, c, class.String()+" statements"))
 		writeErr(w, http.StatusForbidden, refused(u, c, class.String()+" statements")+": "+head)
 		return
 	}
@@ -237,27 +249,31 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		o.Settings.Set("max_execution_time", strconv.Itoa(int(s.cfg.Console.MaxExecutionTime.Seconds())))
 		o.Settings.Set("output_format_json_quote_64bit_integers", "1")
 		if req.QueryID != "" {
-			if !strings.HasPrefix(req.QueryID, "clickview-console-") || len(req.QueryID) > 80 || strings.ContainsAny(req.QueryID, " '\"\\") {
-				writeErr(w, http.StatusBadRequest, "query_id must look like clickview-console-…")
+			if !strings.HasPrefix(req.QueryID, "partwarden-console-") || len(req.QueryID) > 80 || strings.ContainsAny(req.QueryID, " '\"\\") {
+				writeErr(w, http.StatusBadRequest, "query_id must look like partwarden-console-…")
 				return
 			}
 			o.QueryID = req.QueryID
 		}
 	}
 	resp, err := c.Do(r.Context(), req.SQL, o)
+	if err == nil && resp.Status/100 != 2 {
+		err = ch.ErrorFrom(resp)
+	}
+	// The audit log keeps every change, and console reads when
+	// tenant.audit.log_reads is set (never the UI's own page queries).
+	if class != sqlguard.Read || (req.Console && s.cfg.Tenant.Audit.LogReads) {
+		s.audit(r, c.Name(), "sql."+strings.ToLower(class.String()), head, outcomeOf(err), errText(err))
+	}
 	if err != nil {
 		writeCHErr(w, err)
 		return
 	}
-	if resp.Status/100 != 2 {
-		writeCHErr(w, ch.ErrorFrom(resp))
-		return
-	}
 	h := w.Header()
-	h.Set("X-Clickview-Server", resp.Server)
-	h.Set("X-Clickview-Query-Id", resp.QueryID)
+	h.Set("X-Partwarden-Server", resp.Server)
+	h.Set("X-Partwarden-Query-Id", resp.QueryID)
 	if resp.Summary != nil {
-		h.Set("X-Clickview-Summary", string(resp.Summary))
+		h.Set("X-Partwarden-Summary", string(resp.Summary))
 	}
 	// Only ever hand JSON or plain text to the browser, never HTML.
 	ct := "text/plain; charset=utf-8"
@@ -311,7 +327,7 @@ type killRow struct {
 	MutationID string `json:"mutation_id"`
 }
 
-// kill runs "KILL <target> WHERE <where>" on the node clickview talks to and,
+// kill runs "KILL <target> WHERE <where>" on the node partwarden talks to and,
 // when that node did not have it and there is a remote cluster, again with
 // ON CLUSTER so it reaches the node that runs it. Killing the initial query
 // of a distributed query also stops its sub-queries on the other shards.
@@ -328,7 +344,7 @@ func (s *Server) kill(r *http.Request, c *ch.Client, target, where string) (rows
 	}
 	// ON CLUSTER goes through the distributed DDL queue (needs Keeper).
 	if _, err = ch.Exec[map[string]any](r.Context(), c, "ui", "KILL "+target+" ON CLUSTER "+ch.Quote(topo.Cluster)+" WHERE "+where+" ASYNC"); err != nil {
-		return nil, true, fmt.Errorf("not running on the node clickview is connected to, and KILL … ON CLUSTER failed: %w", err)
+		return nil, true, fmt.Errorf("not running on the node partwarden is connected to, and KILL … ON CLUSTER failed: %w", err)
 	}
 	return nil, true, nil
 }
@@ -358,6 +374,7 @@ func (s *Server) handleKillQuery(w http.ResponseWriter, r *http.Request) {
 	res := killResult(rows, onCluster, err)
 	metrics.Kills.WithLabelValues(c.Name(), "query", res).Inc()
 	slog.Info("audit: kill query", "user", u.Name, "role", u.Role, "cluster", c.Name(), "query_id", req.QueryID, "result", res, "remote", clientIP(r))
+	s.audit(r, c.Name(), "query.kill", req.QueryID, res, errText(err))
 	if err != nil {
 		writeCHErr(w, err)
 		return
@@ -393,6 +410,7 @@ func (s *Server) handleKillMutation(w http.ResponseWriter, r *http.Request) {
 	res := killResult(rows, onCluster, err)
 	metrics.Kills.WithLabelValues(c.Name(), "mutation", res).Inc()
 	slog.Info("audit: kill mutation", "user", u.Name, "role", u.Role, "cluster", c.Name(), "table", req.Database+"."+req.Table, "mutation", req.MutationID, "result", res, "remote", clientIP(r))
+	s.audit(r, c.Name(), "mutation.kill", req.Database+"."+req.Table+" "+req.MutationID, res, errText(err))
 	if err != nil {
 		writeCHErr(w, err)
 		return

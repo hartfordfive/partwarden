@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Creates a few realistic tables on a ClickHouse cluster and fills them with
-# generated data, so every clickview page has something to show. bash + curl only.
+# generated data, so every partwarden page has something to show. bash + curl only.
 #
 #   scripts/populate.sh                          # the local demo cluster (make demo-cluster)
 #   CH_URL=https://ch1:8443 CH_USER=admin CH_PASSWORD=... CLUSTER=prod scripts/populate.sh -n 5000000
 #
-# Everything goes into the database "clickview_demo" (override with DB=...).
+# Everything goes into the database "partwarden_demo" (override with DB=...).
 # Re-running it is safe: tables are created IF NOT EXISTS and more rows are added.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ CH_URL=${CH_URL:-http://127.0.0.1:18121}
 CH_USER=${CH_USER:-default}
 CH_PASSWORD=${CH_PASSWORD:-}
 CLUSTER=${CLUSTER:-demo}
-DB=${DB:-clickview_demo}
+DB=${DB:-partwarden_demo}
 ROWS=1000000
 
 while getopts "n:" o; do

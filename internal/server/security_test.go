@@ -9,11 +9,12 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"clickview/internal/ch"
-	"clickview/internal/config"
-	"clickview/internal/metrics"
-	"clickview/internal/sqlguard"
-	"clickview/internal/topology"
+	"partwarden/internal/ch"
+	"partwarden/internal/config"
+	"partwarden/internal/metrics"
+	"partwarden/internal/sqlguard"
+	"partwarden/internal/tenant"
+	"partwarden/internal/topology"
 )
 
 func TestPermittedByRole(t *testing.T) {
@@ -62,7 +63,14 @@ func (f *fakeCH) handler(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"meta":[],"data":[],"rows":0}`)
 		return
 	}
-	io.WriteString(w, `{"meta":[{"name":"x","type":"UInt8"}],"data":[{"x":1}],"rows":1}`)
+	switch r.URL.Query().Get("default_format") {
+	case "JSONCompact":
+		io.WriteString(w, `{"meta":[{"name":"x","type":"UInt8"}],"data":[[1]],"rows":1}`)
+	case "CSVWithNames":
+		io.WriteString(w, "x\n1\n")
+	default:
+		io.WriteString(w, `{"meta":[{"name":"x","type":"UInt8"}],"data":[{"x":1}],"rows":1}`)
+	}
 }
 
 func (f *fakeCH) seen() []string {
@@ -72,6 +80,13 @@ func (f *fakeCH) seen() []string {
 }
 
 func testServer(t *testing.T, extra string) (http.Handler, *fakeCH) {
+	t.Helper()
+	h, f, _ := testServerPro(t, extra)
+	return h, f
+}
+
+// testServerPro is testServer that also returns the tenant features; their data goes to a temp dir.
+func testServerPro(t *testing.T, extra string) (http.Handler, *fakeCH, *tenant.Tenant) {
 	t.Helper()
 	f := &fakeCH{}
 	srv := httptest.NewServer(http.HandlerFunc(f.handler))
@@ -90,7 +105,12 @@ func testServer(t *testing.T, extra string) (http.Handler, *fakeCH) {
 	}
 	static := fstest.MapFS{"index.html": {Data: []byte("<html></html>")}}
 	topo := topology.NewResolver()
-	return New(cfg, clients, metrics.NewPoller(nil, topo, cfg.Metrics), topo, static).Handler(), f
+	cfg.Tenant.DataDir = t.TempDir()
+	p, err := tenant.New(&cfg.Tenant, clients, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(cfg, clients, metrics.NewPoller(nil, topo, cfg.Metrics), topo, static, p).Handler(), f, p
 }
 
 func do(h http.Handler, method, path, user, pass, body string, hdr map[string]string) *httptest.ResponseRecorder {
@@ -107,7 +127,7 @@ func do(h http.Handler, method, path, user, pass, body string, hdr map[string]st
 	return w
 }
 
-var csrf = map[string]string{"X-Clickview-Request": "1"}
+var csrf = map[string]string{"X-Partwarden-Request": "1"}
 
 const q = "/api/clusters/c1/query"
 
@@ -117,10 +137,10 @@ func TestCSRFAndHost(t *testing.T) {
 	if w := do(h, "POST", q, "", "", drop, nil); w.Code != 403 {
 		t.Fatalf("without CSRF header: got %d", w.Code)
 	}
-	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Clickview-Request": "1", "Sec-Fetch-Site": "cross-site"}); w.Code != 403 {
+	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Partwarden-Request": "1", "Sec-Fetch-Site": "cross-site"}); w.Code != 403 {
 		t.Fatalf("cross-site: got %d", w.Code)
 	}
-	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Clickview-Request": "1", "Origin": "https://evil.example"}); w.Code != 403 {
+	if w := do(h, "POST", q, "", "", drop, map[string]string{"X-Partwarden-Request": "1", "Origin": "https://evil.example"}); w.Code != 403 {
 		t.Fatalf("cross-origin: got %d", w.Code)
 	}
 	if n := len(f.seen()); n != 0 {
@@ -135,6 +155,14 @@ func TestCSRFAndHost(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != http.StatusMisdirectedRequest {
 		t.Fatalf("rebinding Host: got %d", w.Code)
+	}
+	// Probes call /healthz by IP address: no Host check there.
+	r = httptest.NewRequest("GET", "/healthz", nil)
+	r.Host = "10.1.2.3:8080"
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 200 || w.Body.String() != "ok\n" || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("/healthz by IP: got %d %q %q", w.Code, w.Body, w.Header().Get("Cache-Control"))
 	}
 }
 

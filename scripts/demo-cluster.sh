@@ -74,7 +74,7 @@ EOF
   fi
   echo "</clickhouse>" >>"$d/config.xml"
 
-  # Users: "default" (no password, local demo only) and two clickview accounts
+  # Users: "default" (no password, local demo only) and two partwarden accounts
   # showing the recommended grants (see SETUP.md).
   cat >"$d/users.xml" <<'EOF'
 <clickhouse>
@@ -90,12 +90,12 @@ EOF
       <access_management>1</access_management>
       <named_collection_control>1</named_collection_control>
     </default>
-    <clickview_viewer>
+    <partwarden_viewer>
       <password>viewer-password-demo</password>
       <networks><ip>127.0.0.1</ip><ip>::1</ip></networks>
       <profile>readonly</profile><quota>default</quota>
       <grants><query>GRANT SELECT, SHOW, REMOTE ON *.*</query></grants>
-    </clickview_viewer>
+    </partwarden_viewer>
   </users>
   <quotas><default><interval><duration>3600</duration><queries>0</queries><errors>0</errors><result_rows>0</result_rows><read_rows>0</read_rows><execution_time>0</execution_time></interval></default></quotas>
 </clickhouse>

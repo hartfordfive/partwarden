@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Captures a screenshot of every clickview page with headless Chrome (no
+# Captures a screenshot of every partwarden page with headless Chrome (no
 # Playwright or npm needed). Expects `make demo` running.
 #
 #   scripts/screenshots.sh [base-url] [out-dir]

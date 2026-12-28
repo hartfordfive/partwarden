@@ -1,4 +1,4 @@
-# Publishes site/ to GitHub Pages: https://hartfordfive.github.io/clickview/
+# Publishes site/ to GitHub Pages: https://hartfordfive.github.io/partwarden/
 # Runs on every push to main that touches the site or the screenshots,
 # and on demand (Actions tab → Run workflow, or `make site-publish`).
 # One-time setup: Settings → Pages → Source: GitHub Actions.

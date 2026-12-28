@@ -1,6 +1,6 @@
-# clickview product site
+# partwarden product site
 
-The landing page for clickview, published at https://hartfordfive.github.io/clickview/.
+The landing page for partwarden, published at https://hartfordfive.github.io/partwarden/.
 Plain static files: no build step, no framework.
 
 ```bash
